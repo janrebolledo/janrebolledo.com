@@ -6,13 +6,125 @@ const { title, description, media } = Astro.props.props;
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <BaseHead title={title} description={description} media={media} />
   </head>
-  <body class="bg-white scroll-smooth font-medium">
+  <body class="bg-white font-medium">
     <Header />
     <slot />
     <Footer />
+    <p id="copy-email-status" class="sr-only" role="status" aria-live="polite"></p>
   </body>
 </html>
+<script>
+  const originalLabels = new WeakMap<HTMLButtonElement, string>();
+
+  const showButtonStatus = (button: HTMLButtonElement, label: string) => {
+    const hasAnimatedCopy = button.classList.contains("hero-contact") || button.classList.contains("hero-chat-email");
+
+    if (!originalLabels.has(button)) {
+      originalLabels.set(button, button.innerHTML);
+      button.addEventListener(
+        "mouseleave",
+        () => {
+          if (!hasAnimatedCopy || button.dataset.copyError === "true") {
+            button.innerHTML = originalLabels.get(button) ?? "";
+          }
+          button.style.width = "";
+          button.style.minWidth = "";
+          delete button.dataset.copied;
+          delete button.dataset.copyError;
+          originalLabels.delete(button);
+        },
+        { once: true },
+      );
+    }
+
+    if (hasAnimatedCopy) {
+      if (label === "Email Copied") {
+        button.dataset.copied = "true";
+      } else {
+        button.dataset.copyError = "true";
+        button.textContent = label;
+      }
+    } else {
+      button.style.minWidth = `${button.getBoundingClientRect().width}px`;
+      button.dataset.copied = "true";
+      button.textContent = label;
+    }
+  };
+
+  document.addEventListener("click", async (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const button = target.closest<HTMLButtonElement>("[data-copy-email]");
+    if (!button) return;
+
+    try {
+      await navigator.clipboard.writeText(button.dataset.copyEmail ?? "");
+    } catch {
+      const email = button.dataset.copyEmail ?? "this address";
+      showButtonStatus(button, "Copy failed");
+      document.querySelector("#copy-email-status")!.textContent =
+        `Couldn't copy the email address. You can copy it manually: ${email}`;
+      return;
+    }
+
+    showButtonStatus(button, "Email Copied");
+    document.querySelector("#copy-email-status")!.textContent =
+      "Email address copied to clipboard.";
+  });
+</script>
+<style is:global>
+  @supports (corner-shape: squircle) {
+    :where([class*="rounded-"]:not(.progressive-blur-wrapper)) {
+      corner-shape: squircle;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  button[data-copy-email][data-copied="true"] {
+    text-align: left;
+    justify-content: flex-start;
+  }
+
+  button.hero-contact[data-copied="true"] {
+    background-color: #34c759;
+    color: #fff;
+    place-items: center start;
+  }
+
+  button.hero-contact[data-copied="true"] .hero-contact__label,
+  button.hero-contact[data-copied="true"] .hero-contact__copy {
+    opacity: 0;
+  }
+
+  button.hero-contact[data-copied="true"] .hero-contact__status {
+    opacity: 1;
+  }
+
+  button.hero-contact[data-copy-error="true"] .hero-contact__status {
+    opacity: 0;
+  }
+
+  .hero-contact__status {
+    display: inline-flex;
+    width: max-content;
+    align-items: center;
+    gap: 0.55em;
+    white-space: nowrap;
+  }
+
+  .hero-contact__status svg {
+    width: 1em;
+    height: 1em;
+    flex: none;
+  }
+</style>

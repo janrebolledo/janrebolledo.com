@@ -1,0 +1,201 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import grain from '../assets/polaroid-grain.png';
+import frame from '../assets/polaroid-frame.svg';
+
+interface Props {
+  src: ImageMetadata;
+  objectPosition?: string;
+}
+
+const { src, objectPosition = 'top' } = Astro.props;
+const photoAlt = 'Jan in a firefighter uniform';
+---
+
+{/* Frame is Figma 691:24 — 77.42×94.76, photo window 69.61×69.61. */}
+<button
+  type="button"
+  class="polaroid-trigger relative mb-2 block"
+  aria-label="Expand photo of Jan"
+  aria-expanded="false"
+  data-expanded="false"
+>
+    <Image
+      src={frame}
+      alt=""
+      class="pointer-events-none absolute inset-0 size-full"
+      width={77}
+      height={95}
+    />
+    <span
+      class="absolute overflow-hidden rounded-[2px]"
+      style="top: 4.13%; left: 5.05%; width: 89.9%; height: 73.46%;"
+    >
+      <Image
+        src={src}
+        alt={photoAlt}
+        class="pointer-events-none absolute inset-0 size-full object-cover"
+        style={`object-position: ${objectPosition};`}
+        width={768}
+        height={768}
+        quality={90}
+      />
+      <span
+        class="pointer-events-none absolute inset-0 rounded-[2px]"
+        style="background: radial-gradient(circle at center, transparent 0%, rgb(0 0 0 / 0.07) 100%);"
+      ></span>
+      <Image
+        src={grain}
+        alt=""
+        class="pointer-events-none absolute inset-0 size-full rounded-[2px] object-cover mix-blend-plus-lighter"
+        width={140}
+        height={140}
+      />
+    </span>
+  </button>
+
+<script>
+  import { animate } from 'motion/mini';
+  import { spring } from 'motion';
+
+  document.querySelectorAll<HTMLButtonElement>('.polaroid-trigger').forEach((trigger) => {
+    let activeAnimation: ReturnType<typeof animate> | undefined;
+    let activePointerId: number | undefined;
+    let expandedScale = 4;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let didDrag = false;
+    let ignoreClick = false;
+
+    const layoutRect = () => {
+      const currentTransform = trigger.style.transform;
+      trigger.style.transform = 'rotate(2.5deg)';
+      const rect = trigger.getBoundingClientRect();
+      trigger.style.transform = currentTransform;
+      return rect;
+    };
+
+    const setExpanded = (expanded: boolean, immediate = false) => {
+      activeAnimation?.stop();
+      if (!expanded) {
+        dragStartX = 0;
+        dragStartY = 0;
+        trigger.dataset.dragging = 'false';
+        if (activePointerId !== undefined && trigger.hasPointerCapture(activePointerId)) {
+          trigger.releasePointerCapture(activePointerId);
+        }
+        activePointerId = undefined;
+      }
+
+      let targetTransform = 'rotate(2.5deg) scale(1)';
+      if (expanded) {
+        const rect = layoutRect();
+        const x = window.innerWidth / 2 - (rect.left + rect.width / 2);
+        const y = window.innerHeight / 2 - (rect.top + rect.height / 2);
+        expandedScale = window.matchMedia('(max-width: 520px)').matches ? 2.6 : 4;
+        targetTransform = `translate3d(${x}px, ${y}px, 0px) rotate(2.5deg) scale(${expandedScale})`;
+      }
+
+      trigger.dataset.expanded = String(expanded);
+      trigger.setAttribute('aria-expanded', String(expanded));
+      trigger.setAttribute('aria-label', expanded ? 'Close expanded photo of Jan' : 'Expand photo of Jan');
+
+      if (immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        trigger.style.transform = targetTransform;
+      } else {
+        activeAnimation = animate(trigger, { transform: targetTransform }, { type: spring, visualDuration: 0.28, bounce: 0.15 });
+      }
+    };
+
+    trigger.addEventListener('pointerdown', (event) => {
+      if (trigger.dataset.expanded !== 'true' || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+
+      activeAnimation?.stop();
+      const visualRect = trigger.getBoundingClientRect();
+      const baseRect = layoutRect();
+      dragStartX = visualRect.left + visualRect.width / 2 - (baseRect.left + baseRect.width / 2);
+      dragStartY = visualRect.top + visualRect.height / 2 - (baseRect.top + baseRect.height / 2);
+      pointerStartX = event.clientX;
+      pointerStartY = event.clientY;
+      activePointerId = event.pointerId;
+      didDrag = false;
+      trigger.dataset.dragging = 'true';
+      trigger.setPointerCapture(event.pointerId);
+    });
+
+    trigger.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== activePointerId) return;
+      const deltaX = event.clientX - pointerStartX;
+      const deltaY = event.clientY - pointerStartY;
+      if (Math.abs(deltaX) + Math.abs(deltaY) > 3) didDrag = true;
+      const x = dragStartX + deltaX;
+      const y = dragStartY + deltaY;
+      trigger.style.transform = `translate3d(${x}px, ${y}px, 0px) rotate(2.5deg) scale(${expandedScale})`;
+    });
+
+    const endDrag = (event: PointerEvent) => {
+      if (event.pointerId !== activePointerId) return;
+      activePointerId = undefined;
+      trigger.dataset.dragging = 'false';
+      const dismissAfterDrag = didDrag && event.type === 'pointerup';
+      ignoreClick = dismissAfterDrag;
+      if (trigger.hasPointerCapture(event.pointerId)) trigger.releasePointerCapture(event.pointerId);
+      if (dismissAfterDrag) setExpanded(false);
+    };
+
+    trigger.addEventListener('pointerup', endDrag);
+    trigger.addEventListener('pointercancel', endDrag);
+    trigger.addEventListener('lostpointercapture', endDrag);
+    trigger.addEventListener('click', () => {
+      if (ignoreClick) {
+        ignoreClick = false;
+        return;
+      }
+      setExpanded(trigger.dataset.expanded !== 'true');
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (trigger.dataset.expanded === 'true' && !trigger.contains(event.target as Node)) setExpanded(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && trigger.dataset.expanded === 'true') setExpanded(false);
+    });
+    window.addEventListener('scroll', () => {
+      if (trigger.dataset.expanded === 'true') setExpanded(false);
+    }, { passive: true });
+  });
+</script>
+
+<style>
+  .polaroid-trigger {
+    width: 96px;
+    height: 117.5px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    filter: drop-shadow(0px 2px 4.5px rgba(116, 116, 78, 0.25));
+    cursor: zoom-in;
+    transform-box: border-box;
+    transform-origin: 50% 50%;
+    transform: rotate(2.5deg);
+  }
+
+  .polaroid-trigger:focus-visible {
+    outline: 2px solid #08f;
+    outline-offset: 5px;
+  }
+
+  .polaroid-trigger[data-expanded="true"] {
+    position: relative;
+    z-index: 2147483647;
+    filter: drop-shadow(0 8px 24px rgb(0 0 0 / 0.18));
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .polaroid-trigger[data-expanded="true"][data-dragging="true"] {
+    cursor: grabbing;
+  }
+</style>

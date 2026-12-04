@@ -13,23 +13,34 @@ export async function getStaticPaths() {
     renderNode: {
       [BLOCKS.EMBEDDED_ASSET]: (node) =>
         node.data.target.fields.file.contentType.includes("image")
-          ? `<div class="px-3 lg:p-6"><img class="rounded-xl" src="https:${node.data.target.fields.file.url}" alt="${node.data.target.fields.title}" /></div>`
-          : `<div class="px-3 lg:p-6"><video class="rounded-xl" muted loop playsinline><source src="${node.data.target.fields.file.url}"></video></div>`,
-      [BLOCKS.EMBEDDED_ENTRY]: (node) =>
-        node.data.target.sys.contentType.sys.id === "embed"
-          ? `<div class="embed px-3 lg:p-6 w-full [&_*]:aspect-video [&_*]:h-auto [&_*]:rounded-xl [&_*]:w-full">${node.data.target.fields.embedCode}</div>`
-          : node.data.target.sys.contentType.sys.id === "grid"
-          ? `<div class='grid grid-section gap-5 container mx-auto px-3 lg:px-24 [&_*]:px-0' style='grid-template-columns: repeat(${
-              node.data.target.fields.numberOfColumns
-            }, minmax(0, 1fr));'>${node.data.target.fields.cards
-              .map(
-                (card) =>
-                  `<div>${documentToHtmlString(card.fields.content)}</div>`
-              )
-              .join("")}</div>`
-          : "",
-      [BLOCKS.UL_LIST]: (node, next) =>
-        `<ul class="ul">${next(node.content)}</ul>`,
+          ? `<div class="px-5 lg:p-6"><img class="rounded-xl" src="https:${node.data.target.fields.file.url}" alt="${node.data.target.fields.title}" /></div>`
+          : `<div class="px-5 lg:p-6"><video class="rounded-xl" muted loop playsinline><source src="${node.data.target.fields.file.url}"></video></div>`,
+      [BLOCKS.EMBEDDED_ENTRY]: (node) => {
+        const target = node.data.target;
+        const contentType = target.sys.contentType.sys.id;
+
+        if (contentType === "embed") {
+          const spacing = target.fields.fullBleed
+            ? "full-bleed-media"
+            : "px-5 lg:p-6";
+          return `<div class="embed ${spacing} w-full [&_*]:aspect-video [&_*]:h-auto [&_*]:rounded-xl [&_*]:w-full">${target.fields.embedCode}</div>`;
+        }
+
+        if (contentType === "grid") {
+          const width = target.fields.fullBleed
+            ? "full-bleed-media"
+            : "container mx-auto px-5 lg:px-24";
+          const gap = target.fields.fullBleed ? "gap-4" : "gap-5";
+          return `<div class='grid grid-section ${gap} ${width} [&_*]:px-0' style='grid-template-columns: repeat(${target.fields.numberOfColumns}, minmax(0, 1fr));'>${target.fields.cards
+            .map(
+              (card) =>
+                `<div>${documentToHtmlString(card.fields.content, options as any)}</div>`
+            )
+            .join("")}</div>`;
+        }
+
+        return "";
+      },
     },
   };
   const { items } = await contentfulClient.getEntries<Project>({
@@ -96,7 +107,7 @@ const recommendedProjects = [
           <Media media={media} thumbnail={thumbnail} partiallyRounded />
           <div class="absolute top-0 left-0 right-0 bottom-0 flex items-end">
             <hgroup class="text-white relative w-full">
-              <div class="container p-3 mx-auto md:p-24 relative z-[15]">
+              <div class="container px-5 py-3 mx-auto md:p-24 relative z-[15]">
                 <p class="">{type}</p>
                 <h1 class="text-4xl md:text-6xl lg:text-8xl font-bold drop-shadow-lg">
                   {title}
@@ -116,7 +127,7 @@ const recommendedProjects = [
       )
     }
 
-    <div class="grid gap-5 xl:grid-cols-2 container mx-auto px-3 md:px-24">
+    <div class="grid gap-5 xl:grid-cols-2 container mx-auto px-5 md:px-24">
       <div class="contents xl:block">
         <div class="flex flex-col">
           <p class="mb-5">{description}</p>
@@ -176,11 +187,11 @@ const recommendedProjects = [
 
     <article
       set:html={content}
-      class="prose prose-neutral max-w-none prose-headings:container prose-headings:px-3 prose-headings:lg:px-24 prose-p:container prose-p:mx-auto prose-p:px-3 lg:prose-p:px-24 prose-headings:mx-auto prose-blockquote:text-4xl prose-blockquote:font-bold prose-blockquote:not-italic quoteless prose-blockquote:text-center prose-blockquote:p-0 prose-blockquote:border-none"
+      class="prose prose-neutral max-w-none prose-headings:container prose-headings:px-5 prose-headings:lg:px-24 prose-p:container prose-p:mx-auto prose-p:px-5 lg:prose-p:px-24 prose-headings:mx-auto prose-blockquote:text-4xl prose-blockquote:font-bold prose-blockquote:not-italic quoteless prose-blockquote:text-center prose-blockquote:p-0 prose-blockquote:border-none"
       id="content"
     />
 
-    <section class="container px-3 md:px-24 mx-auto mb-5">
+    <section class="container px-5 md:px-24 mx-auto mb-5">
       <h2 class="text-xl mb-4">View More</h2>
       <div class="grid gap-5 lg:grid-cols-2">
         {
@@ -265,16 +276,98 @@ const recommendedProjects = [
   </script>
 
   <style is:global>
-    .ul:has(img, video) {
-      @apply px-3 lg:px-6 flex gap-5 list-none flex-wrap lg:flex-nowrap;
+    #content {
+      color: #2e2e2e;
+      font-size: 20px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
     }
 
-    .ul li,
-    .ul img,
-    .ul video,
-    .ul div {
-      @apply m-0 p-0;
+    #content :is(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, pre, table, dl) {
+      max-width: 768px;
+      margin-inline: auto;
     }
+
+    #content :is(p, ul, ol, blockquote, dl) {
+      letter-spacing: 0.01em;
+    }
+
+    #content ul > li > p {
+      display: block;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    #content ul {
+      padding-inline: 20px;
+      list-style: none;
+    }
+
+    #content ul > li {
+      position: relative;
+    }
+
+    #content ul > li::before {
+      content: "•";
+      position: absolute;
+      inset-inline-start: -1em;
+      color: #bdbdbd;
+    }
+
+    @media (min-width: 1024px) {
+      #content ul {
+        padding-inline: 96px;
+      }
+    }
+
+    #content :is(h1, h2, h3, h4, h5, h6) {
+      color: #101010;
+      line-height: 1.13;
+    }
+
+    #content h1 {
+      font-size: clamp(36px, 5vw, 48px);
+    }
+
+    #content h2 {
+      font-size: clamp(30px, 4vw, 40px);
+    }
+
+    #content h3 {
+      font-size: clamp(26px, 3.6vw, 36px);
+    }
+
+    #content .full-bleed-media {
+      position: relative;
+      left: 50%;
+      width: 100vw;
+      max-width: 100vw;
+      box-sizing: border-box;
+      padding-inline: 0;
+      transform: translateX(-50%);
+    }
+
+    #content .full-bleed-media + .full-bleed-media {
+      margin-top: 16px;
+    }
+
+    @media (min-width: 640px) {
+      #content .full-bleed-media {
+        padding-inline: 24px;
+      }
+    }
+
+    #content .full-bleed-media .px-3 {
+      padding: 0 !important;
+    }
+
+    #content .full-bleed-media :is(iframe, img, video) {
+      margin: 0;
+      border-radius: 1.5rem;
+    }
+
     .quoteless blockquote {
       quotes: none !important;
     }
@@ -400,8 +493,8 @@ const recommendedProjects = [
     }
 
     .rounded-b-2xl {
-      border-bottom-right-radius: 1rem;
-      border-bottom-left-radius: 1rem;
+      border-bottom-right-radius: 2rem;
+      border-bottom-left-radius: 2rem;
     }
 
     @media (max-width: 767px) {

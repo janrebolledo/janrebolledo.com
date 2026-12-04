@@ -1,10 +1,16 @@
+---
+const isHomePage = Astro.url.pathname === "/";
+---
+
 <header
   class="fixed z-10 top-0 left-0 right-0 transition-all bg-white/90 backdrop-blur-md"
   id="header"
-  data-nav-open=""
+  data-nav-open="false"
+  data-homepage={String(isHomePage)}
+  data-visible={isHomePage ? "false" : "true"}
 >
   <div
-    class="container mx-auto md:px-24 p-3 lg:py-6 flex justify-between items-center md:grid md:grid-cols-3"
+    class="container mx-auto px-5 py-3 md:px-24 lg:py-6 flex justify-between items-center md:grid md:grid-cols-3"
   >
     <h2 class="cursor-pointer flex flex-col gap-2">
       <a href="/" class=""> Jan Rebolledo</a>
@@ -15,7 +21,7 @@
     </h2>
     <div
       id="nav"
-      class="absolute top-0 pt-24 -left-[100vw] transition-transform bg-white md:bg-transparent h-[100lvh] md:h-auto min-w-full md:min-w-0 container mx-auto px-3 z-20 text-3xl md:static md:pt-0 md:z-auto md:col-span-2"
+      class="absolute top-0 pt-24 -left-[100vw] transition-transform bg-white md:bg-transparent h-[100lvh] md:h-auto min-w-full md:min-w-0 container mx-auto px-5 z-20 text-3xl md:static md:pt-0 md:z-auto md:col-span-2"
     >
       <nav
         class="container mx-auto flex flex-col gap-12 md:text-base md:grid md:grid-cols-2 md:px-0 md:gap-0"
@@ -30,17 +36,24 @@
             class="text-neutral-500 text-sm md:hidden">Curated Media</span
           ></a
         >
-        <a
-          href="mailto:contact@janrebolledo.com"
-          class="flex flex-col gap-2 cursor-pointer"
+        <button
+          type="button"
+          data-copy-email="jan@janrebolledo.com"
+          class="flex flex-col gap-2 cursor-pointer text-left"
           ><span class="text-black md:text-current">Contact</span><span
             class="text-neutral-500 text-sm md:hidden"
-            >contact@janrebolledo.com</span
-          ></a
+            >jan@janrebolledo.com</span
+          ></button
         >
       </nav>
     </div>
-    <button class="block md:hidden z-30 m-4 mr-0 text-3xl" onclick="openMenu()"
+    <button
+      id="mobile-menu-button"
+      type="button"
+      class="block md:hidden z-30 m-4 mr-0 text-3xl"
+      aria-label="Open menu"
+      aria-controls="nav"
+      aria-expanded="false"
       >☰</button
     >
   </div>
@@ -48,35 +61,89 @@
 
 <script data-astro-rerun is:inline>
   const header = document.getElementById("header");
-  function openMenu() {
-    const nav = document.getElementById("nav");
-    nav.classList.toggle("translate-x-[100vw]");
-    header.dataset.navOpen = nav.classList.contains("translate-x-[100vw]")
-      ? true
-      : false;
+  const nav = document.getElementById("nav");
+  const menuButton = document.getElementById("mobile-menu-button");
+  const mobileBreakpoint = window.matchMedia("(max-width: 767px)");
+  const isHomePage = header.dataset.homepage === "true";
+
+  function setMenuOpen(isOpen) {
+    header.dataset.navOpen = String(isOpen);
+    nav.classList.toggle("translate-x-[100vw]", isOpen);
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+    menuButton.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+    menuButton.textContent = isOpen ? "×" : "☰";
+    nav.setAttribute("aria-hidden", String(mobileBreakpoint.matches && !isOpen));
+    nav.inert = mobileBreakpoint.matches && !isOpen;
+
+    if (isOpen) {
+      header.dataset.visible = "true";
+    }
   }
+
+  setMenuOpen(false);
+  menuButton.addEventListener("click", () => {
+    setMenuOpen(header.dataset.navOpen !== "true");
+  });
+
+  nav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (mobileBreakpoint.matches) setMenuOpen(false);
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && header.dataset.navOpen === "true") {
+      setMenuOpen(false);
+      menuButton.focus();
+    }
+  });
+
+  mobileBreakpoint.addEventListener("change", () => setMenuOpen(false));
 
   let lastScroll = 0;
 
-  window.addEventListener("scroll", () => {
+  const updateHeader = () => {
     const currentScroll = window.scrollY;
-    if (currentScroll <= lastScroll) {
-      header.dataset.visible = true;
-    } else {
-      if (nav.classList.contains("translate-x-[100vw]") === false) {
-        header.dataset.visible = false;
+    const hero = isHomePage ? document.getElementById("hero") : null;
+    const hasPassedHero =
+      !isHomePage ||
+      (hero !== null && hero.getBoundingClientRect().bottom <= 0);
+
+    if (!hasPassedHero) {
+      header.dataset.visible = "false";
+    } else if (currentScroll <= lastScroll) {
+      header.dataset.visible = "true";
+    } else if (currentScroll > lastScroll) {
+      if (!nav.classList.contains("translate-x-[100vw]")) {
+        header.dataset.visible = "false";
       }
     }
-    if (currentScroll < 100) {
-      header.dataset.visible = true;
+
+    if (currentScroll < 100 && hasPassedHero) {
+      header.dataset.visible = "true";
     }
     lastScroll = currentScroll;
-  });
+  };
+
+  window.addEventListener("scroll", updateHeader, { passive: true });
+  window.addEventListener("pageshow", updateHeader);
 </script>
 
 <style>
   #header[data-visible="false"] {
     transform: translateY(-100px);
     opacity: 0;
+  }
+
+  #header[data-visible="false"]:focus-within {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #header,
+    #nav {
+      transition: none;
+    }
   }
 </style>

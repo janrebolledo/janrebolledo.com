@@ -1,8 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
-  extend: {},
   theme: {
+    extend: {
+      borderRadius: {
+        xl: "1.5rem",
+        "2xl": "2rem",
+      },
+    },
     fontFamily: {
       sans: [
         "-apple-system",
@@ -21,16 +26,6 @@ module.exports = {
         "Segoe UI Emoji",
         "Segoe UI Symbol",
         "Noto Color Emoji",
-      ],
-      serif: [
-        "PP Editorial Old",
-        "Libre Baskerville",
-        "ui-serif",
-        "Georgia",
-        "Cambria",
-        "Times New Roman",
-        "Times",
-        "serif",
       ],
     },
   },

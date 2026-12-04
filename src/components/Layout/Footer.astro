@@ -1,21 +1,28 @@
 ---
 import Signature from "../Icons/Signature.astro";
+import CopyEmail from "../Icons/CopyEmail.astro";
 
 const today = new Date();
 ---
 
 <footer
-  class="container px-3 py-12 md:px-24 mx-auto flex flex-col gap-4 w-full"
+  class="container px-5 py-12 md:px-24 mx-auto flex flex-col gap-8 w-full"
 >
   <div
     class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full text-center md:text-start"
   >
     <div class="flex flex-col gap-4">
       <Signature />
-      <a href="/" class="cursor-pointer">Jan Rebolledo</a><a
-        href="mailto:jan@janrebolledo.com"
-        class="cursor-pointer">jan@janrebolledo.com</a
+      <a href="/" class="cursor-pointer">Jan Rebolledo</a><button
+        type="button"
+        data-copy-email="jan@janrebolledo.com"
+        class="footer-email cursor-pointer text-left"
       >
+        <span class="footer-email__label">jan@janrebolledo.com</span>
+        <span class="footer-email__copy" aria-hidden="true">
+          Copy Email <CopyEmail />
+        </span>
+      </button>
       <p id="time"></p>
     </div>
     <nav class="grid grid-cols-2 gap-4">
@@ -26,21 +33,18 @@ const today = new Date();
         <a href="/#work" class="cursor-pointer"
           ><span class="text-xs mr-2">02.</span>Work</a
         >
-        <a href="mailto:contact@janrebolledo.com" class="cursor-pointer"
-          ><span class="text-xs mr-2">03.</span>Contact</a
-        >
         <a href="/gallery" class="cursor-pointer"
-          ><span class="text-xs mr-2">04.</span>Gallery</a
+          ><span class="text-xs mr-2">03.</span>Gallery</a
         >
-      </div>
-      <div class="flex flex-col gap-4">
         <a
           href="https://instagram.com/jan4mayor"
           class="cursor-pointer"
           rel="noopener noreferrer nofollow"
           target="_blank"
-          ><span class="text-xs mr-2">05.</span>Instagram &nearr;</a
+          ><span class="text-xs mr-2">04.</span>Instagram &nearr;</a
         >
+      </div>
+      <div class="flex flex-col gap-4">
         <a
           href="https://twitter.com/janfourmayor"
           class="cursor-pointer"
@@ -62,6 +66,13 @@ const today = new Date();
           target="_blank"
           ><span class="text-xs mr-2">07.</span>LinkedIn &nearr;</a
         >
+        <a
+          href="https://github.com/janrebolledo"
+          class="cursor-pointer"
+          rel="noopener noreferrer nofollow"
+          target="_blank"
+          ><span class="text-xs mr-2">08.</span>GitHub &nearr;</a
+        >
       </div>
     </nav>
   </div>
@@ -69,15 +80,24 @@ const today = new Date();
   <div
     class="w-full flex flex-col md:flex-row justify-center gap-8 md:gap-16 text-xs text-center text-neutral-500"
   >
-    <a href="/privacy">Privacy Policy</a>
-    <span class="hidden md:block">&mdash;</span>
     <p>&copy; {today.getFullYear()}</p>
-    <span class="hidden md:block">&mdash;</span>
-    <a href="/sustainability" class="cursor-pointer">Sustainability</a>
   </div>
 </footer>
 
 <script>
+  const signature = document.querySelector(".signature");
+
+  if (signature) {
+    const signatureObserver = new IntersectionObserver(
+      ([entry]) => {
+        signature.classList.toggle("is-visible", entry.isIntersecting);
+      },
+      { threshold: 0.1 },
+    );
+
+    signatureObserver.observe(signature);
+  }
+
   function displayClock() {
     var display = new Date().toLocaleTimeString();
     document.getElementById("time")!.innerHTML = display;
@@ -88,10 +108,12 @@ const today = new Date();
 
 <style is:inline>
   .signature path {
-    animation: signature cubic-bezier(0,.5,.5,1) 1.2s infinite;
     stroke-dasharray: var(--stroke-length);
     stroke-dashoffset: var(--stroke-length);
-    
+  }
+
+  .signature.is-visible path {
+    animation: signature cubic-bezier(0,.5,.5,1) 1.2s 1 forwards;
   }
 
   .signature path:nth-of-type(1) {
@@ -103,6 +125,13 @@ const today = new Date();
     animation-name: signaturer;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .signature path {
+      stroke-dashoffset: 0;
+      animation: none;
+    }
+  }
+
   @keyframes signature {
     0% {stroke-dashoffset: var(--stroke-length)}
     100% {stroke-dashoffset: 0;}
@@ -111,5 +140,81 @@ const today = new Date();
   @keyframes signaturer {
     5% {stroke-dashoffset: var(--stroke-length)}
     100% {stroke-dashoffset: 0;}
+  }
+
+  .footer-email {
+    display: inline-grid;
+    place-items: center start;
+    align-self: center;
+    width: max-content;
+  }
+
+  @media (min-width: 768px) {
+    .footer-email {
+      align-self: flex-start;
+    }
+  }
+
+  .footer-email__label,
+  .footer-email__copy {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transition:
+      opacity 220ms ease,
+      filter 220ms ease,
+      transform 220ms ease;
+  }
+
+  .footer-email__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    line-height: 1;
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.12em);
+  }
+
+  .footer-email__copy svg {
+    width: 1em;
+    height: 1em;
+    flex: none;
+  }
+
+  .footer-email:focus-visible .footer-email__label {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-0.12em);
+  }
+
+  .footer-email:focus-visible .footer-email__copy {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-email:hover .footer-email__label {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(-0.12em);
+    }
+
+    .footer-email:hover .footer-email__copy {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-email__label,
+    .footer-email__copy {
+      transform: none;
+      filter: none;
+      transition:
+        opacity 150ms ease-out,
+        filter 150ms ease-out;
+    }
   }
 </style>
