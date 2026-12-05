@@ -1,0 +1,100 @@
+.project-sheet-root {
+  display: contents;
+}
+
+.project-sheet-view {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.project-sheet-backdrop {
+  background: rgb(0 0 0 / 28%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.project-sheet-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+  background: #fff;
+  box-shadow: 0 -12px 48px rgb(0 0 0 / 12%);
+}
+
+.project-sheet-background {
+  border-radius: inherit;
+  background: #fff;
+}
+
+.project-sheet-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.project-sheet-controls {
+  position: absolute;
+  z-index: 30;
+  top: env(safe-area-inset-top, 0px);
+  right: 0;
+  left: 0;
+  height: 56px;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+.project-sheet-handle {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 40px;
+  height: 5px;
+  padding: 0;
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 24%);
+  pointer-events: auto;
+}
+
+.project-sheet-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 24px);
+  right: 16px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgb(0 0 0 / 8%);
+  border-radius: 50%;
+  color: #222;
+  background: rgb(255 255 255 / 88%);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 10%);
+  pointer-events: auto;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.project-sheet-close svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-sheet-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

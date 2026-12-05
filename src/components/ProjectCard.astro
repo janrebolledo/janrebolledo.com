@@ -33,6 +33,8 @@ const { project, alt } = Astro.props;
       project.available ? (
         <a
           href={`/project/${project.slug}/`}
+          data-project-sheet
+          data-project-title={project.title}
           class="rounded-2xl border border-black w-max px-4 py-3 bg-black text-white max-w-max max-h-max cursor-pointer"
         >
           View {project.type} &rarr;

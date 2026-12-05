@@ -11,10 +11,12 @@ const { title, description, media } = Astro.props.props;
     <BaseHead title={title} description={description} media={media} />
   </head>
   <body class="bg-white font-medium">
-    <Header />
-    <slot />
-    <Footer />
-    <p id="copy-email-status" class="sr-only" role="status" aria-live="polite"></p>
+    <div id="site-shell">
+      <Header />
+      <slot />
+      <Footer />
+      <p id="copy-email-status" class="sr-only" role="status" aria-live="polite"></p>
+    </div>
   </body>
 </html>
 <script>

@@ -5,6 +5,7 @@ import Layout from "../Layout/Layout.astro";
 import ProjectList from "../components/ProjectList.astro";
 import Polaroid from "../components/Polaroid.astro";
 import CopyEmail from "../components/Icons/CopyEmail.astro";
+import ProjectSheet from "../components/ProjectSheet";
 import { Image } from "astro:assets";
 
 import msft from "../assets/msft.png";
@@ -242,6 +243,7 @@ const props = {
       decoding="async"
     />
   </section>
+  <ProjectSheet client:load />
 </Layout>
 <script>
   import { animate } from "motion/mini";
@@ -530,12 +532,6 @@ const props = {
     bottom: -0.15625em;
   }
 
-  @media (min-width: 768px) {
-    .hero-develops-pill {
-      margin-left: -0.375em;
-    }
-  }
-
   .hero-develops-pill {
     display: inline-flex;
     align-items: center;
@@ -548,6 +544,12 @@ const props = {
     font-weight: inherit;
     line-height: 1.15;
     white-space: nowrap;
+  }
+
+  @media (min-width: 768px) {
+    .hero-develops-pill {
+      margin-left: -0.375em;
+    }
   }
 
   .hero-develops-pill__labels {

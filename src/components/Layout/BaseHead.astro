@@ -58,6 +58,40 @@ const { title, description, media } = Astro.props;
 <meta name="twitter:site" content="@janconcepts" />
 <meta name="twitter:creator" content="@janconcepts" />
 
+<script is:inline>
+  if (new URLSearchParams(window.location.search).has("__sheet")) {
+    document.documentElement.dataset.projectSheet = "true";
+
+    document.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+
+        const link = target.closest("a[href]");
+        if (!(link instanceof HTMLAnchorElement)) return;
+
+        const destination = new URL(link.href, window.location.href);
+        if (
+          destination.origin === window.location.origin &&
+          destination.pathname !== window.location.pathname
+        ) {
+          destination.searchParams.set("__sheet", "1");
+          link.href = destination.toString();
+        }
+      },
+      true,
+    );
+  }
+</script>
+
+<style is:inline>
+  html[data-project-sheet="true"] #header,
+  html[data-project-sheet="true"] footer {
+    display: none !important;
+  }
+</style>
+
 <style>
   /* Register your custom font family and tell the browser where to find it. */
   @font-face {

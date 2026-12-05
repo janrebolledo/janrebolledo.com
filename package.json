@@ -13,6 +13,7 @@
     "@astrojs/react": "4.3.0",
     "@astrojs/tailwind": "6.0.2",
     "@contentful/rich-text-html-renderer": "^16.0.3",
+    "@silk-hq/components": "^0.11.0",
     "@tailwindcss/typography": "^0.5.14",
     "astro": "5.12.9",
     "contentful": "^9.3.3",
