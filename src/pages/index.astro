@@ -350,7 +350,7 @@ const props = {
     if (developsStatus) developsStatus.textContent = isThinking ? "Thinking..." : "";
   };
 
-  developsTrigger?.addEventListener("click", () => {
+  const triggerDevelopsThinking = () => {
     setDevelopsThinking(true);
     if (developsResetTimer !== undefined) {
       window.clearTimeout(developsResetTimer);
@@ -359,6 +359,13 @@ const props = {
       developsResetTimer = undefined;
       setDevelopsThinking(false);
     }, 4000);
+  };
+
+  developsTrigger?.addEventListener("click", triggerDevelopsThinking);
+  developsPill?.addEventListener("click", (event) => {
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    if ((event.target as HTMLElement).closest("[data-thinking-trigger]")) return;
+    triggerDevelopsThinking();
   });
   developsTrigger?.addEventListener("pointerleave", (event) => {
     if (event.pointerType === "mouse") setDevelopsThinking(false);
