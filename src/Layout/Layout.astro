@@ -2,13 +2,27 @@
 import BaseHead from "../components/Layout/BaseHead.astro";
 import Header from "../components/Layout/Header.astro";
 import Footer from "../components/Layout/Footer.astro";
-const { title, description, media } = Astro.props.props;
+const { title, description, media, content } = Astro.props.props;
+const hasCarousel = typeof content === "string" && content.includes("<blossom-carousel");
 ---
 
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
   <head>
     <BaseHead title={title} description={description} media={media} />
+    {hasCarousel && (
+      <>
+        <link
+          rel="stylesheet"
+          href="https://unpkg.com/@blossom-carousel/web@1/dist/blossom-carousel-web.css"
+        />
+        <script
+          is:inline
+          defer
+          src="https://unpkg.com/@blossom-carousel/web@1/dist/blossom-carousel-web.umd.js"
+        ></script>
+      </>
+    )}
   </head>
   <body class="bg-white font-medium">
     <div id="site-shell">
