@@ -122,11 +122,16 @@ const today = new Date();
 
   .signature path:nth-of-type(2) {
     --stroke-length: 286.73040771484375;
+  }
+
+  .signature.is-visible path:nth-of-type(2) {
     animation-name: signaturer;
+    animation-delay: 1.2s;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .signature path {
+    .signature path,
+    .signature.is-visible path:nth-of-type(n) {
       stroke-dashoffset: 0;
       animation: none;
     }

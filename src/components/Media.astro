@@ -32,6 +32,7 @@ const controlsProps = controls
       class={style}
       {...controlsProps}
       playsinline
+      preload={controls ? "metadata" : "none"}
       transition:name={media.sys.id}
       transition:persist
       poster={

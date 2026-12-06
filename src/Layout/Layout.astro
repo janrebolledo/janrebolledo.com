@@ -20,6 +20,10 @@ const { title, description, media } = Astro.props.props;
   </body>
 </html>
 <script>
+  import { initScrollVideos } from "../lib/scroll-videos";
+
+  initScrollVideos();
+
   const originalLabels = new WeakMap<HTMLButtonElement, string>();
 
   const showButtonStatus = (button: HTMLButtonElement, label: string) => {

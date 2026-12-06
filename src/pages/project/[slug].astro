@@ -14,7 +14,7 @@ export async function getStaticPaths() {
       [BLOCKS.EMBEDDED_ASSET]: (node) =>
         node.data.target.fields.file.contentType.includes("image")
           ? `<div class="px-5 lg:p-6"><img class="rounded-xl" src="https:${node.data.target.fields.file.url}" alt="${node.data.target.fields.title}" /></div>`
-          : `<div class="px-5 lg:p-6"><video class="rounded-xl" muted loop playsinline><source src="${node.data.target.fields.file.url}"></video></div>`,
+          : `<div class="px-5 lg:p-6"><video class="rounded-xl" muted loop playsinline preload="none"><source src="${node.data.target.fields.file.url}"></video></div>`,
       [BLOCKS.EMBEDDED_ENTRY]: (node) => {
         const target = node.data.target;
         const contentType = target.sys.contentType.sys.id;
@@ -192,7 +192,7 @@ const recommendedProjects = [
     />
 
     <section class="container px-5 md:px-24 mx-auto mb-5">
-      <h2 class="text-xl mb-4">View More</h2>
+      <h2 class="text-xl mb-4">More Projects</h2>
       <div class="grid gap-5 lg:grid-cols-2">
         {
           recommendedProjects.map((project) => (
@@ -229,30 +229,6 @@ const recommendedProjects = [
       </div>
     </section>
   </main>
-
-  <script data-astro-rerun is:inline>
-    const videosArray = document.getElementsByTagName("video");
-    const videos = [...videosArray];
-
-    const options = {
-      threshold: 0.5,
-    };
-
-    const observer = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        const video = entry.target;
-        if (entry.isIntersecting) {
-          video.play();
-        } else {
-          video.pause();
-        }
-      });
-    }, options);
-
-    videos.forEach((video) => {
-      observer.observe(video);
-    });
-  </script>
 
   <script data-astro-rerun is:inline>
     const projectHero = document.getElementById("project-hero");
