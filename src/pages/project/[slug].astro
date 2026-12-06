@@ -23,6 +23,18 @@ export async function getStaticPaths() {
     return url.startsWith("//") ? `https:${url}` : url;
   };
 
+  const renderAward = (entry) => {
+    const title = escapeHtml(entry.fields.title || "Award");
+    const subtitle = escapeHtml(entry.fields.subtitle || "");
+    const linkText = escapeHtml(entry.fields.linkText || "Read more ↗");
+    const linkUrl = entry.fields.linkUrl ? escapeHtml(entry.fields.linkUrl) : "";
+    const action = linkUrl
+      ? `<a class="project-award-link" href="${linkUrl}" target="_blank" rel="noopener noreferrer">${linkText}</a>`
+      : `<span class="project-award-link">${linkText}</span>`;
+
+    return `<section class="project-award" aria-label="Award"><div class="project-award-icon"><img src="/award-laurel.svg" alt="" width="30" height="26" /></div><div class="project-award-copy"><div class="project-award-title" role="heading" aria-level="2">${title}</div><div class="project-award-subtitle">${subtitle}</div>${action}</div></section>`;
+  };
+
   const renderCarousel = (entry) => {
     const carouselId = `project-carousel-${entry.sys.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
     const wrapper = entry.fields.fullBleed
@@ -78,6 +90,10 @@ export async function getStaticPaths() {
 
         if (contentType === "carousel") {
           return renderCarousel(target);
+        }
+
+        if (contentType === "award") {
+          return renderAward(target);
         }
 
         return "";
@@ -358,6 +374,74 @@ const recommendedProjects = [
       font-size: 20px;
       line-height: 1.45;
       overflow-wrap: anywhere;
+    }
+
+    #content .project-award {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 576px;
+      margin: 24px auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 24px;
+      border-radius: 12px;
+      background: #f5f5f4;
+      color: #000;
+      font-size: 16px;
+      line-height: 19px;
+    }
+
+    #content .project-award-icon {
+      position: relative;
+      flex: none;
+      width: 24px;
+      height: 24px;
+    }
+
+    #content .project-award-icon img {
+      position: absolute;
+      top: -1px;
+      left: -3px;
+      display: block;
+      width: 30px;
+      height: 26px;
+      margin: 0;
+    }
+
+    #content .project-award-copy {
+      display: flex;
+      flex: 1 1 0;
+      min-width: 0;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    #content .project-award-title {
+      align-self: stretch;
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 24px;
+    }
+
+    #content .project-award-subtitle {
+      align-self: stretch;
+      margin-top: 10px;
+      color: #888;
+    }
+
+    #content .project-award-link {
+      align-self: flex-start;
+      margin-top: 16px;
+      color: #000;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      line-height: 19px;
+    }
+
+    #content a.project-award-link:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
     }
 
     #content :is(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, pre, table, dl) {
