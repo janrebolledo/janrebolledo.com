@@ -13,8 +13,12 @@ export interface Project {
   technologies: object;
   scope: object;
   link: URL;
-  order: number;
   type: string;
+}
+
+export interface HomepageProjectList {
+  name: string;
+  projects: Array<{ fields: Project; sys: { id: string } }>;
 }
 
 export interface GalleryPost {

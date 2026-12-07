@@ -2,7 +2,7 @@
 import { contentfulClient } from "../../lib/contentful";
 import { BLOCKS, INLINES } from "@contentful/rich-text-types";
 import { documentToHtmlString } from "@contentful/rich-text-html-renderer";
-import type { Project } from "../../lib/contentful";
+import type { HomepageProjectList, Project } from "../../lib/contentful";
 import Layout from "../../Layout/Layout.astro";
 import List from "../../components/List.astro";
 import Media from "../../components/Media.astro";
@@ -120,16 +120,11 @@ export async function getStaticPaths() {
       technologies: item.fields.technologies as [],
       scope: item.fields.scope as [],
       link: item.fields.link,
-      order: item.fields.order,
       type: item.fields.type,
     },
   }));
   return pages;
 }
-
-const { items } = await contentfulClient.getEntries<Project>({
-  content_type: "project",
-});
 
 const {
   title,
@@ -141,16 +136,21 @@ const {
   technologies,
   scope,
   link,
-  order,
   type,
 } = Astro.props;
 
-const projects = items.sort((a, b) => a.fields.order - b.fields.order);
-
-const recommendedProjects = [
-  order === 1 ? projects[projects.length - 1] : projects[order - 2],
-  order === projects.length ? projects[0] : projects[order],
-];
+const homepageLists = await contentfulClient.getEntries<HomepageProjectList>({
+  content_type: "homepageProjectList",
+  "fields.name": "Home Page Projects",
+  include: 2,
+});
+const homepageProjects = homepageLists.items[0]?.fields.projects ?? [];
+const currentProjectIndex = homepageProjects.findIndex(
+  (project) => project.fields.slug === Astro.params.slug,
+);
+const recommendedProjects = [0, 1]
+  .map((offset) => homepageProjects[(currentProjectIndex + offset + 1) % homepageProjects.length])
+  .filter((project) => project && project.fields.slug !== Astro.params.slug);
 ---
 
 <Layout props={Astro.props}>

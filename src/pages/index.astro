@@ -1,6 +1,6 @@
 ---
 import { contentfulClient } from "../lib/contentful";
-import type { Project } from "../lib/contentful";
+import type { HomepageProjectList } from "../lib/contentful";
 import Layout from "../Layout/Layout.astro";
 import ProjectList from "../components/ProjectList.astro";
 import Polaroid from "../components/Polaroid.astro";
@@ -17,38 +17,13 @@ import jan from "../assets/jan.jpg";
 import designsUnderline from "../assets/designs-underline.svg";
 import developsArrowUp from "../assets/develops-arrow-up.svg";
 
-const entries = await contentfulClient.getEntries<Project>({
-  content_type: "project",
+const homepageLists = await contentfulClient.getEntries<HomepageProjectList>({
+  content_type: "homepageProjectList",
+  "fields.name": "Home Page Projects",
+  include: 2,
 });
-
-var projects = entries.items.map((item) => {
-  const {
-    title,
-    slug,
-    description,
-    media,
-    thumbnail,
-    available,
-    technologies,
-    order,
-    type,
-  } = item.fields;
-  return {
-    title,
-    slug,
-    description,
-    media,
-    thumbnail,
-    available,
-    technologies,
-    order,
-    type,
-  };
-});
-
-projects = projects.sort(function (a, b) {
-  return a.order - b.order;
-});
+const projects =
+  homepageLists.items[0]?.fields.projects.map(({ fields }) => fields) ?? [];
 
 const props = {
   title: "Jan Rebolledo",

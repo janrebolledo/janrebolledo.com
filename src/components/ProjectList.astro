@@ -5,7 +5,7 @@ const { projects } = Astro.props;
 ---
 
 {
-  projects.map((project) => (
-    <ProjectCard project={project} alt={project.order % 2 === 0} />
+  projects.map((project, index) => (
+    <ProjectCard project={project} number={index + 1} alt={index % 2 === 1} />
   ))
 }
