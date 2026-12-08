@@ -1,13 +1,13 @@
 ---
 import ProjectCard from "./ProjectCard.astro";
 
-const { projects } = Astro.props;
+const { projects, showDescriptions = true } = Astro.props;
 ---
 
-<div class="grid grid-cols-1 xl:grid-cols-2 gap-x-8 gap-y-10">
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-x-5 gap-y-10">
   {
     projects.map((project) => (
-      <ProjectCard project={project} />
+      <ProjectCard project={project} showDescription={showDescriptions} />
     ))
   }
 </div>

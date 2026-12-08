@@ -6,7 +6,7 @@ import type { HomepageProjectList, Project } from "../../lib/contentful";
 import Layout from "../../Layout/Layout.astro";
 import List from "../../components/List.astro";
 import Media from "../../components/Media.astro";
-import Lock from "../../components/Icons/Lock.astro";
+import ProjectList from "../../components/ProjectList.astro";
 import { getMediaTone } from "../../lib/media-tone";
 
 export async function getStaticPaths() {
@@ -173,7 +173,7 @@ const recommendedProjects = [0, 1]
           <div class="absolute top-0 left-0 right-0 bottom-0 flex items-end">
             <div
               aria-hidden="true"
-              class="project-hero-gradient pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-36 bg-gradient-to-t from-white/90 via-white/50 to-transparent"
+              class="project-hero-gradient pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-36 rounded-b-2xl bg-gradient-to-t from-white/90 via-white/50 to-transparent"
             ></div>
             <hgroup class="project-hero-copy relative z-[2] w-full">
               <div class="container px-5 py-3 mx-auto md:p-24 relative z-[15]">
@@ -214,7 +214,9 @@ const recommendedProjects = [0, 1]
                     class="cursor-pointer flex flex-row items-center gap-3"
                   >
                     <img src="/icons/link.svg" class="w-4 h-4" alt="" />
-                    <span class="truncate max-w-48 md:max-w-none">{link}</span>
+                    <span class="truncate max-w-48 md:max-w-none underline decoration-dotted decoration-[#888] underline-offset-[0.2em]">
+                      {link}
+                    </span>
                   </a>
                   <p class="text-neutral-500">•</p>
                 </>
@@ -267,53 +269,26 @@ const recommendedProjects = [0, 1]
 
     <section class="container px-5 md:px-24 mx-auto mb-5">
       <h2 class="text-xl mb-4">More Projects</h2>
-      <div class="grid gap-5 lg:grid-cols-2">
-        {
-          recommendedProjects.map((project) => (
-            <a
-              href={
-                project.fields.available
-                  ? `/project/${project.fields.slug}/`
-                  : null
-              }
-              class={
-                project.fields.available
-                  ? "relative"
-                  : "relative cursor-not-allowed"
-              }
-            >
-              <div class="absolute top-0 left-0 right-0 bottom-0 p-4 xl:p-12 text-white flex flex-col justify-end bg-gradient-to-t from-black rounded-xl z-10">
-                <p>
-                  {new Date(project.fields.date).toLocaleDateString("en-US", {
-                    year: "numeric",
-                  })}
-                </p>
-                <h4 class="font-bold text-lg flex items-center gap-1">
-                  {project.fields.title}{" "}
-                  {!project.fields.available && <Lock className="w-5" />}
-                </h4>
-              </div>
-              <Media
-                media={project.fields.media}
-                thumbnail={project.fields.thumbnail}
-              />
-            </a>
-          ))
-        }
-      </div>
+      <ProjectList
+        projects={recommendedProjects.map(({ fields }) => fields)}
+        showDescriptions={false}
+      />
     </section>
   </main>
 
   <script data-astro-rerun is:inline>
     const projectHero = document.getElementById("project-hero");
+    const projectPageHeader = document.getElementById("header");
 
     const observerMain = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.intersectionRatio >= 0.1) {
-            header.classList.add("alt");
+            projectPageHeader.classList.add("alt");
+            projectPageHeader.dataset.mediaTone = projectHero.dataset.mediaTone;
           } else {
-            header.classList.remove("alt");
+            projectPageHeader.classList.remove("alt");
+            delete projectPageHeader.dataset.mediaTone;
           }
         });
       },
@@ -416,7 +391,7 @@ const recommendedProjects = [0, 1]
 
     #content .project-award {
       box-sizing: border-box;
-      width: 100%;
+      width: calc(100% - 2.5rem);
       max-width: 576px;
       margin: 24px auto;
       display: flex;
@@ -432,7 +407,8 @@ const recommendedProjects = [0, 1]
 
     @media (min-width: 768px) {
       #content .project-award {
-        max-width: 768px;
+        width: 100%;
+        max-width: 576px;
       }
     }
 
@@ -577,11 +553,16 @@ const recommendedProjects = [0, 1]
       quotes: none !important;
     }
 
-    .alt[data-nav-open="false"],
-    .alt[data-nav-open=""] {
+    #header.alt[data-nav-open="false"],
+    #header.alt[data-nav-open=""] {
       background-color: transparent;
       backdrop-filter: none;
       color: white;
+    }
+
+    #header.alt[data-media-tone="light"][data-nav-open="false"],
+    #header.alt[data-media-tone="light"][data-nav-open=""] {
+      color: black;
     }
 
     .progressive-blur-wrapper > div {
@@ -647,8 +628,8 @@ const recommendedProjects = [0, 1]
 
     .progressive-blur-wrapper > div:nth-of-type(4) {
       z-index: 5;
-      backdrop-filter: blur(7px);
-      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       mask: linear-gradient(
         to bottom,
         rgba(0, 0, 0, 0) 50%,
@@ -660,8 +641,8 @@ const recommendedProjects = [0, 1]
 
     .progressive-blur-wrapper > div:nth-of-type(5) {
       z-index: 6;
-      backdrop-filter: blur(11px);
-      -webkit-backdrop-filter: blur(11px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       mask: linear-gradient(
         to bottom,
         rgba(0, 0, 0, 0) 62.5%,
@@ -673,8 +654,8 @@ const recommendedProjects = [0, 1]
 
     .progressive-blur-wrapper > div:nth-of-type(6) {
       z-index: 7;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
       mask: linear-gradient(
         to bottom,
         rgba(0, 0, 0, 0) 75%,
@@ -688,13 +669,43 @@ const recommendedProjects = [0, 1]
       inset: 0;
       content: "";
       z-index: 8;
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(64px);
+      -webkit-backdrop-filter: blur(64px);
       mask: linear-gradient(
         to bottom,
         rgba(0, 0, 0, 0) 87.5%,
         rgb(0, 0, 0) 100%
       );
+    }
+
+    #project-hero[data-media-tone="dark"] .progressive-blur-wrapper > div:nth-of-type(2) {
+      backdrop-filter: blur(2px) brightness(0.8);
+      -webkit-backdrop-filter: blur(2px) brightness(0.8);
+    }
+
+    #project-hero[data-media-tone="dark"] .progressive-blur-wrapper > div:nth-of-type(3) {
+      backdrop-filter: blur(4px) brightness(0.8);
+      -webkit-backdrop-filter: blur(4px) brightness(0.8);
+    }
+
+    #project-hero[data-media-tone="dark"] .progressive-blur-wrapper > div:nth-of-type(4) {
+      backdrop-filter: blur(8px) brightness(0.7);
+      -webkit-backdrop-filter: blur(8px) brightness(0.7);
+    }
+
+    #project-hero[data-media-tone="dark"] .progressive-blur-wrapper > div:nth-of-type(5) {
+      backdrop-filter: blur(16px) brightness(0.7);
+      -webkit-backdrop-filter: blur(16px) brightness(0.7);
+    }
+
+    #project-hero[data-media-tone="dark"] .progressive-blur-wrapper > div:nth-of-type(6) {
+      backdrop-filter: blur(32px) brightness(0.7);
+      -webkit-backdrop-filter: blur(32px) brightness(0.7);
+    }
+
+    #project-hero[data-media-tone="dark"] .progressive-blur-wrapper:after {
+      backdrop-filter: blur(64px) brightness(0.6);
+      -webkit-backdrop-filter: blur(64px) brightness(0.6);
     }
 
     .rounded-b-2xl {
