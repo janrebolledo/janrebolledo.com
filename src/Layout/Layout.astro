@@ -62,7 +62,7 @@ const hasCarousel = typeof content === "string" && content.includes("<blossom-ca
     }
 
     if (hasAnimatedCopy) {
-      if (label === "Email Copied") {
+      if (label === "email copied") {
         button.dataset.copied = "true";
       } else {
         button.dataset.copyError = "true";
@@ -92,7 +92,7 @@ const hasCarousel = typeof content === "string" && content.includes("<blossom-ca
       return;
     }
 
-    showButtonStatus(button, "Email Copied");
+    showButtonStatus(button, "email copied");
     document.querySelector("#copy-email-status")!.textContent =
       "Email address copied to clipboard.";
   });

@@ -20,60 +20,34 @@ const today = new Date();
       >
         <span class="footer-email__label">jan@janrebolledo.com</span>
         <span class="footer-email__copy" aria-hidden="true">
-          Copy Email <CopyEmail />
+          copy email <CopyEmail />
         </span>
       </button>
       <p id="time"></p>
     </div>
-    <nav class="grid grid-cols-2 gap-4">
-      <div class="flex flex-col gap-4">
-        <a href="/" class="cursor-pointer"
-          ><span class="text-xs mr-2">01.</span>Index</a
-        >
-        <a href="/#work" class="cursor-pointer"
-          ><span class="text-xs mr-2">02.</span>Work</a
-        >
-        <a href="/gallery" class="cursor-pointer"
-          ><span class="text-xs mr-2">03.</span>Gallery</a
-        >
-        <a
-          href="https://instagram.com/jan4mayor"
-          class="cursor-pointer"
-          rel="noopener noreferrer nofollow"
-          target="_blank"
-          ><span class="text-xs mr-2">04.</span>Instagram &nearr;</a
-        >
-      </div>
-      <div class="flex flex-col gap-4">
-        <a
-          href="https://twitter.com/janfourmayor"
-          class="cursor-pointer"
-          rel="noopener noreferrer nofollow"
-          target="_blank"
-          ><span class="text-xs mr-2">05.</span>X / Twitter &nearr;</a
-        >
-        <a
-          href="https://www.tiktok.com/@jan4mayor"
-          class="cursor-pointer"
-          rel="noopener noreferrer nofollow"
-          target="_blank"
-          ><span class="text-xs mr-2">06.</span>TikTok &nearr;</a
-        >
-        <a
-          href="https://www.linkedin.com/in/jan-rebolledo-567544229/"
-          class="cursor-pointer"
-          rel="noopener noreferrer nofollow"
-          target="_blank"
-          ><span class="text-xs mr-2">07.</span>LinkedIn &nearr;</a
-        >
-        <a
-          href="https://github.com/janrebolledo"
-          class="cursor-pointer"
-          rel="noopener noreferrer nofollow"
-          target="_blank"
-          ><span class="text-xs mr-2">08.</span>GitHub &nearr;</a
-        >
-      </div>
+    <nav class="min-w-0 text-left">
+      <ol
+        class="grid list-[decimal-leading-zero] grid-cols-2 gap-x-4 gap-y-4 pl-7 text-black marker:text-xs marker:text-neutral-500"
+      >
+        <li class="min-w-0"><a href="/" class="block break-words">Home</a></li>
+        <li class="min-w-0"><a href="/#work" class="block break-words">Work</a></li>
+        <li class="min-w-0"><a href="/gallery" class="block break-words">Gallery</a></li>
+        <li class="min-w-0">
+          <a href="https://instagram.com/jan4mayor" class="block break-words" rel="noopener noreferrer nofollow" target="_blank">Instagram &nearr;</a>
+        </li>
+        <li class="min-w-0">
+          <a href="https://twitter.com/janfourmayor" class="block break-words" rel="noopener noreferrer nofollow" target="_blank">X / Twitter &nearr;</a>
+        </li>
+        <li class="min-w-0">
+          <a href="https://www.tiktok.com/@jan4mayor" class="block break-words" rel="noopener noreferrer nofollow" target="_blank">TikTok &nearr;</a>
+        </li>
+        <li class="min-w-0">
+          <a href="https://www.linkedin.com/in/jan-rebolledo-567544229/" class="block break-words" rel="noopener noreferrer nofollow" target="_blank">LinkedIn &nearr;</a>
+        </li>
+        <li class="min-w-0">
+          <a href="https://github.com/janrebolledo" class="block break-words" rel="noopener noreferrer nofollow" target="_blank">GitHub &nearr;</a>
+        </li>
+      </ol>
     </nav>
   </div>
 

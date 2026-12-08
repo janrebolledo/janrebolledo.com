@@ -4,8 +4,10 @@ import ProjectCard from "./ProjectCard.astro";
 const { projects } = Astro.props;
 ---
 
-{
-  projects.map((project, index) => (
-    <ProjectCard project={project} number={index + 1} alt={index % 2 === 1} />
-  ))
-}
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-x-8 gap-y-10">
+  {
+    projects.map((project) => (
+      <ProjectCard project={project} />
+    ))
+  }
+</div>
