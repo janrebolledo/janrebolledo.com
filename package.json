@@ -2,6 +2,7 @@
   "name": "janrebolledo",
   "type": "module",
   "version": "0.0.1",
+  "packageManager": "npm@11.21.3",
   "scripts": {
     "dev": "astro dev --host",
     "start": "astro dev",
