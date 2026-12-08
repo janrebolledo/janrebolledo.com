@@ -71,14 +71,8 @@ const { title, description, media } = Astro.props;
         const link = target.closest("a[href]");
         if (!(link instanceof HTMLAnchorElement)) return;
 
-        const destination = new URL(link.href, window.location.href);
-        if (
-          destination.origin === window.location.origin &&
-          destination.pathname !== window.location.pathname
-        ) {
-          destination.searchParams.set("__sheet", "1");
-          link.href = destination.toString();
-        }
+        link.target = "_blank";
+        link.relList.add("noopener", "noreferrer");
       },
       true,
     );

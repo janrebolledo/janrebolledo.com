@@ -72,11 +72,11 @@
   height: 36px;
   padding: 0;
   place-items: center;
-  border: 1px solid rgb(0 0 0 / 8%);
+  border: 0;
   border-radius: 50%;
   color: #222;
   background: rgb(255 255 255 / 88%);
-  box-shadow: 0 2px 10px rgb(0 0 0 / 10%);
+  box-shadow: 0 2px 4.5px rgba(116, 116, 78, 0.25), 0 0 0 0.325px rgba(116, 116, 78, 0.25);
   pointer-events: auto;
   cursor: pointer;
   backdrop-filter: blur(12px);

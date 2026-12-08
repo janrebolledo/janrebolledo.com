@@ -69,6 +69,24 @@ export async function getStaticPaths() {
         const target = node.data.target;
         const contentType = target.sys.contentType.sys.id;
 
+        if (contentType === "phoneMockup") {
+          const media = target.fields.media;
+          const file = media?.fields?.file;
+          if (!file) return "";
+
+          const url = escapeHtml(assetUrl(media));
+          const alt = escapeHtml(
+            media.fields.description || media.fields.title || "Phone mockup",
+          );
+          const renderedMedia = file.contentType.includes("image")
+            ? `<img src="${url}" alt="${alt}" loading="lazy" />`
+            : file.contentType.includes("video")
+              ? `<video muted loop playsinline preload="none" aria-label="${alt}"><source src="${url}" type="${escapeHtml(file.contentType)}" /></video>`
+              : "";
+
+          return `<div class="phone-mockup-wrap container mx-auto px-5 lg:px-24"><div class="phone-mockup-frame bg-olive-100">${renderedMedia}</div></div>`;
+        }
+
         if (contentType === "embed") {
           const spacing = target.fields.fullBleed
             ? "full-bleed-media"
@@ -77,10 +95,14 @@ export async function getStaticPaths() {
         }
 
         if (contentType === "grid") {
-          const width = target.fields.fullBleed
-            ? "full-bleed-media"
-            : "container mx-auto px-5 lg:px-24";
-          const gap = target.fields.fullBleed ? "gap-4" : "gap-5";
+          const isMetrics = /metrics/i.test(target.fields.title || "");
+          const isFullBleed = target.fields.fullBleed && !isMetrics;
+          const width = isMetrics
+            ? "mx-auto w-full max-w-3xl px-5 lg:px-24"
+            : isFullBleed
+              ? "full-bleed-media"
+              : "container mx-auto px-5 lg:px-24";
+          const gap = isFullBleed ? "gap-4" : "gap-5";
           return `<div class='grid grid-section ${gap} ${width} [&_*]:px-0' style='grid-template-columns: repeat(${target.fields.numberOfColumns}, minmax(0, 1fr));'>${target.fields.cards
             .map(
               (card) =>
@@ -103,7 +125,7 @@ export async function getStaticPaths() {
   };
   const { items } = await contentfulClient.getEntries<Project>({
     content_type: "project",
-    include: 3,
+    include: 4,
   });
   const pages = items.map((item) => ({
     params: { slug: item.fields.slug },
@@ -161,7 +183,7 @@ const recommendedProjects = [0, 1]
 ---
 
 <Layout props={Astro.props}>
-  <main class="flex flex-col gap-24">
+  <main class="flex flex-col gap-6 md:gap-12">
     {
       media && (
         <div
@@ -176,11 +198,11 @@ const recommendedProjects = [0, 1]
               class="project-hero-gradient pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-36 rounded-b-2xl bg-gradient-to-t from-white/90 via-white/50 to-transparent"
             ></div>
             <hgroup class="project-hero-copy relative z-[2] w-full">
-              <div class="container px-5 py-3 mx-auto md:p-24 relative z-[15]">
+              <div class="container px-5 pt-3 pb-5 mx-auto md:p-24 relative z-[15]">
                 <p class="">{type}</p>
                 <h1
                   class:list={[
-                    "text-4xl md:text-6xl lg:text-8xl font-bold",
+                    "text-4xl md:text-6xl lg:text-8xl",
                     heroTone === "dark" && "drop-shadow-lg",
                   ]}
                 >
@@ -214,7 +236,7 @@ const recommendedProjects = [0, 1]
                     class="cursor-pointer flex flex-row items-center gap-3"
                   >
                     <img src="/icons/link.svg" class="w-4 h-4" alt="" />
-                    <span class="truncate max-w-48 md:max-w-none underline decoration-dotted decoration-[#888] underline-offset-[0.2em]">
+                    <span class="truncate max-w-48 md:max-w-none underline decoration-dotted decoration-neutral-500 underline-offset-[0.2em]">
                       {link}
                     </span>
                   </a>
@@ -351,6 +373,35 @@ const recommendedProjects = [0, 1]
       margin: 0;
       border-radius: 0;
       object-fit: contain;
+    }
+
+    #content .phone-mockup-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    #content .phone-mockup-frame {
+      box-sizing: border-box;
+      width: 100%;
+      height: 560px;
+      padding: clamp(1rem, 5vw, 3rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 2rem;
+      box-shadow: 0 0 0 0.325px rgb(116 116 78 / 25%);
+    }
+
+    #content .phone-mockup-frame :is(img, video) {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+      margin: 0;
+      border-radius: 12rem;
+      object-fit: contain;
+      box-shadow: 0 2px 12px rgb(0 0 0 / 12%);
     }
 
     #content .project-carousel-controls {
@@ -506,18 +557,7 @@ const recommendedProjects = [0, 1]
     #content :is(h1, h2, h3, h4, h5, h6) {
       color: #101010;
       line-height: 1.13;
-    }
-
-    #content h1 {
-      font-size: clamp(36px, 5vw, 48px);
-    }
-
-    #content h2 {
-      font-size: clamp(30px, 4vw, 40px);
-    }
-
-    #content h3 {
-      font-size: clamp(26px, 3.6vw, 36px);
+      font-weight: 400;
     }
 
     #content .full-bleed-media {

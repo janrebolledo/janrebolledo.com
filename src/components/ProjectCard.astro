@@ -13,7 +13,7 @@ const mediaTone = await getMediaTone(toneSource);
 
 <article class={project.available ? "group" : "group cursor-not-allowed"}>
   <div
-    class="project-card-frame relative isolate aspect-video overflow-hidden rounded-2xl shadow-[0_0_0_0.325px_rgba(116,116,78,0.25)]"
+    class="project-card-frame relative isolate aspect-[4/5] overflow-hidden rounded-2xl shadow-[0_0_0_0.325px_rgba(116,116,78,0.25)] xl:aspect-video"
     data-media-tone={mediaTone}
   >
     <Media media={project.media} thumbnail={project.thumbnail} />
@@ -30,14 +30,21 @@ const mediaTone = await getMediaTone(toneSource);
       <div class="flex items-baseline justify-start gap-2">
         <h2 class="min-w-0 text-base">{project.title}</h2>
         <time class="shrink-0 text-base text-neutral-500">
-          {new Date(project.date).getUTCFullYear()}
+          {project.title === "Microsoft"
+            ? "2025, 2026"
+            : new Date(project.date).getUTCFullYear()}
         </time>
       </div>
     </div>
     {
       !project.available && (
-        <div class="absolute inset-0 z-[4] flex items-center justify-center rounded-2xl bg-white/30 text-white">
-          <Lock />
+        <div class="project-card-lock absolute inset-0 z-[4] flex items-center justify-center rounded-2xl bg-white/30 text-black">
+          <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <Lock />
+          </div>
+          <span class="absolute left-1/2 top-[calc(50%+20px)] -translate-x-1/2 whitespace-nowrap opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-hover:duration-0">
+            Work is confidential.
+          </span>
         </div>
       )
     }
@@ -54,7 +61,19 @@ const mediaTone = await getMediaTone(toneSource);
     }
   </div>
   {showDescription && (
-    <p class="p-4 text-base text-neutral-500">{project.description}</p>
+    project.available ? (
+      <a
+        href={`/project/${project.slug}/`}
+        data-project-sheet
+        data-project-title={project.title}
+        aria-label={`View ${project.title}: ${project.description}`}
+        class="block p-4 text-base text-neutral-500"
+      >
+        {project.description}
+      </a>
+    ) : (
+      <p class="p-4 text-base text-neutral-500">{project.description}</p>
+    )
   )}
 </article>
 
@@ -69,6 +88,10 @@ const mediaTone = await getMediaTone(toneSource);
   }
 
   .project-card-frame[data-media-tone="dark"] .project-card-copy {
+    color: white;
+  }
+
+  .project-card-frame[data-media-tone="dark"] .project-card-lock {
     color: white;
   }
 
