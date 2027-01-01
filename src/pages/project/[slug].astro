@@ -1,60 +1,73 @@
 ---
-import { contentfulClient } from "../../lib/contentful";
-import { BLOCKS, INLINES } from "@contentful/rich-text-types";
-import { documentToHtmlString } from "@contentful/rich-text-html-renderer";
-import type { HomepageProjectList, Project } from "../../lib/contentful";
-import Layout from "../../Layout/Layout.astro";
-import List from "../../components/List.astro";
-import Media from "../../components/Media.astro";
-import ProjectList from "../../components/ProjectList.astro";
-import { getMediaTone } from "../../lib/media-tone";
+import { contentfulClient } from '../../lib/contentful';
+import { BLOCKS, INLINES } from '@contentful/rich-text-types';
+import { documentToHtmlString } from '@contentful/rich-text-html-renderer';
+import type { HomepageProjectList, Project } from '../../lib/contentful';
+import Layout from '../../Layout/Layout.astro';
+import List from '../../components/List.astro';
+import Media from '../../components/Media.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import { getMediaTone } from '../../lib/media-tone';
 
 export async function getStaticPaths() {
-  const escapeHtml = (value: string = "") =>
-    value.replace(/[&<>\"']/g, (character) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    })[character]!);
+  const escapeHtml = (value: string = '') =>
+    value.replace(
+      /[&<>\"']/g,
+      (character) =>
+        ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        })[character]!,
+    );
 
   const assetUrl = (asset) => {
     const url = asset.fields.file.url;
-    return url.startsWith("//") ? `https:${url}` : url;
+    return url.startsWith('//') ? `https:${url}` : url;
   };
 
   const renderAward = (entry) => {
-    const title = escapeHtml(entry.fields.title || "Award");
-    const subtitle = escapeHtml(entry.fields.subtitle || "");
-    const linkText = escapeHtml(entry.fields.linkText || "Read more ↗");
-    const linkUrl = entry.fields.linkUrl ? escapeHtml(entry.fields.linkUrl) : "";
+    const title = escapeHtml(entry.fields.title || 'Award');
+    const subtitle = escapeHtml(entry.fields.subtitle || '');
+    const linkText = escapeHtml(entry.fields.linkText || 'Read more ↗');
+    const linkUrl = entry.fields.linkUrl
+      ? escapeHtml(entry.fields.linkUrl)
+      : '';
     const action = linkUrl
       ? `<a class="project-award-link" href="${linkUrl}" target="_blank" rel="noopener noreferrer">${linkText}</a>`
       : `<span class="project-award-link">${linkText}</span>`;
 
-    return `<section class="project-award" aria-label="Award"><div class="project-award-icon"><img src="/award-laurel.svg" alt="" width="30" height="26" /></div><div class="project-award-copy"><div class="project-award-title" role="heading" aria-level="2">${title}</div><div class="project-award-subtitle">${subtitle}</div>${action}</div></section>`;
+    return `<section class="project-award bg-olive-100" aria-label="Award"><div class="project-award-icon"><img src="/award-laurel.svg" alt="" width="30" height="26" /></div><div class="project-award-copy"><div class="project-award-title" role="heading" aria-level="2">${title}</div><div class="project-award-subtitle">${subtitle}</div>${action}</div></section>`;
   };
 
   const renderCarousel = (entry) => {
-    const carouselId = `project-carousel-${entry.sys.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+    const carouselId = `project-carousel-${entry.sys.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
     const wrapper = entry.fields.fullBleed
-      ? "full-bleed-media"
-      : "container mx-auto px-5 lg:px-6";
-    const title = escapeHtml(entry.fields.name || "Project media carousel");
-    const slides = (entry.fields.media || []).map((asset, index) => {
-      const file = asset.fields.file;
-      const url = escapeHtml(assetUrl(asset));
-      const alt = escapeHtml(asset.fields.description || asset.fields.title || `Slide ${index + 1}`);
-      const media = file.contentType.includes("image")
-        ? `<img src="${url}" alt="${alt}" loading="lazy" />`
-        : `<video muted loop playsinline preload="none" aria-label="${alt}"><source src="${url}" type="${escapeHtml(file.contentType)}" /></video>`;
+      ? 'full-bleed-media'
+      : 'container mx-auto px-5 lg:px-6';
+    const title = escapeHtml(entry.fields.name || 'Project media carousel');
+    const slides = (entry.fields.media || [])
+      .map((asset, index) => {
+        const file = asset.fields.file;
+        const url = escapeHtml(assetUrl(asset));
+        const alt = escapeHtml(
+          asset.fields.description ||
+            asset.fields.title ||
+            `Slide ${index + 1}`,
+        );
+        const media = file.contentType.includes('image')
+          ? `<img src="${url}" alt="${alt}" loading="lazy" />`
+          : `<video muted loop playsinline preload="none" aria-label="${alt}"><source src="${url}" type="${escapeHtml(file.contentType)}" /></video>`;
 
-      return `<div class="project-carousel-slide" data-blossom-slide>${media}</div>`;
-    }).join("");
-    const controls = (entry.fields.media || []).length > 1
-      ? `<div class="project-carousel-controls"><blossom-prev for="${carouselId}" aria-label="Previous slide">←</blossom-prev><blossom-dots for="${carouselId}"></blossom-dots><blossom-next for="${carouselId}" aria-label="Next slide">→</blossom-next></div>`
-      : "";
+        return `<div class="project-carousel-slide bg-olive-100" data-blossom-slide>${media}</div>`;
+      })
+      .join('');
+    const controls =
+      (entry.fields.media || []).length > 1
+        ? `<div class="project-carousel-controls"><blossom-prev class="bg-olive-100" for="${carouselId}"><button type="button" class="project-carousel-arrow" aria-label="Previous slide"><svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true" focusable="false"><path d="M0 6.91C0 7.17 0.1 7.4 0.31 7.6L6.41 13.57C6.57 13.74 6.79 13.82 7.04 13.82C7.55 13.82 7.95 13.43 7.95 12.92C7.95 12.67 7.84 12.44 7.67 12.27L2.18 6.91L7.67 1.55C7.84 1.37 7.95 1.14 7.95 0.89C7.95 0.39 7.55 0 7.04 0C6.79 0 6.57 0.08 6.41 0.25L0.31 6.21C0.1 6.42 0.01 6.64 0 6.91Z" fill="black" /></svg></button></blossom-prev><blossom-dots class="bg-olive-100" for="${carouselId}" aria-label="Choose slide"></blossom-dots><blossom-next class="bg-olive-100" for="${carouselId}"><button type="button" class="project-carousel-arrow" aria-label="Next slide"><svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true" focusable="false"><path d="M7.95 6.91C7.95 6.64 7.85 6.42 7.64 6.21L1.55 0.25C1.38 0.08 1.17 0 0.92 0C0.41 0 0 0.39 0 0.89C0 1.14 0.11 1.37 0.28 1.55L5.78 6.91L0.28 12.27C0.11 12.44 0 12.67 0 12.92C0 13.43 0.41 13.82 0.92 13.82C1.17 13.82 1.38 13.74 1.55 13.57L7.64 7.6C7.86 7.4 7.95 7.17 7.95 6.91Z" fill="black" /></svg></button></blossom-next></div>`
+        : '';
 
     return `<div class="project-carousel-wrap ${wrapper}"><blossom-carousel id="${carouselId}" class="project-carousel" aria-label="${title}">${slides}</blossom-carousel>${controls}</div>`;
   };
@@ -62,78 +75,78 @@ export async function getStaticPaths() {
   const options = {
     renderNode: {
       [BLOCKS.EMBEDDED_ASSET]: (node) =>
-        node.data.target.fields.file.contentType.includes("image")
+        node.data.target.fields.file.contentType.includes('image')
           ? `<div class="px-5 lg:p-6"><img class="rounded-xl" src="https:${node.data.target.fields.file.url}" alt="${node.data.target.fields.title}" /></div>`
           : `<div class="px-5 lg:p-6"><video class="rounded-xl" muted loop playsinline preload="none"><source src="${node.data.target.fields.file.url}"></video></div>`,
       [BLOCKS.EMBEDDED_ENTRY]: (node) => {
         const target = node.data.target;
         const contentType = target.sys.contentType.sys.id;
 
-        if (contentType === "phoneMockup") {
+        if (contentType === 'phoneMockup') {
           const media = target.fields.media;
           const file = media?.fields?.file;
-          if (!file) return "";
+          if (!file) return '';
 
           const url = escapeHtml(assetUrl(media));
           const alt = escapeHtml(
-            media.fields.description || media.fields.title || "Phone mockup",
+            media.fields.description || media.fields.title || 'Phone mockup',
           );
-          const renderedMedia = file.contentType.includes("image")
+          const renderedMedia = file.contentType.includes('image')
             ? `<img class="rounded-xl" src="${url}" alt="${alt}" loading="lazy" />`
-            : file.contentType.includes("video")
+            : file.contentType.includes('video')
               ? `<video class="rounded-xl" muted loop playsinline preload="none" aria-label="${alt}"><source src="${url}" type="${escapeHtml(file.contentType)}" /></video>`
-              : "";
+              : '';
 
           return `<div class="phone-mockup-wrap container mx-auto px-5 lg:px-24"><div class="phone-mockup-frame bg-olive-100">${renderedMedia}</div></div>`;
         }
 
-        if (contentType === "embed") {
+        if (contentType === 'embed') {
           const spacing = target.fields.fullBleed
-            ? "full-bleed-media"
-            : "px-5 lg:p-6";
+            ? 'full-bleed-media'
+            : 'px-5 lg:p-6';
           return `<div class="embed ${spacing} w-full [&_*]:aspect-video [&_*]:h-auto [&_*]:rounded-xl [&_*]:w-full">${target.fields.embedCode}</div>`;
         }
 
-        if (contentType === "grid") {
-          const isMetrics = /metrics/i.test(target.fields.title || "");
+        if (contentType === 'grid') {
+          const isMetrics = /metrics/i.test(target.fields.title || '');
           const isFullBleed = target.fields.fullBleed && !isMetrics;
           const width = isMetrics
-            ? "mx-auto w-full max-w-3xl px-5 lg:px-24"
+            ? 'mx-auto w-full max-w-3xl px-9 md:px-5 lg:px-24'
             : isFullBleed
-              ? "full-bleed-media"
-              : "container mx-auto px-5 lg:px-24";
-          const gap = isFullBleed ? "gap-4" : "gap-5";
+              ? 'full-bleed-media'
+              : 'container mx-auto px-5 lg:px-24';
+          const gap = isFullBleed ? 'gap-4' : 'gap-5';
           return `<div class='grid grid-section ${gap} ${width} [&_*]:px-0' style='grid-template-columns: repeat(${target.fields.numberOfColumns}, minmax(0, 1fr));'>${target.fields.cards
             .map(
               (card) =>
-                `<div>${documentToHtmlString(card.fields.content, options as any)}</div>`
+                `<div>${documentToHtmlString(card.fields.content, options as any)}</div>`,
             )
-            .join("")}</div>`;
+            .join('')}</div>`;
         }
 
-        if (contentType === "carousel") {
+        if (contentType === 'carousel') {
           return renderCarousel(target);
         }
 
-        if (contentType === "award") {
+        if (contentType === 'award') {
           return renderAward(target);
         }
 
-        return "";
+        return '';
       },
     },
   };
   const { items } = await contentfulClient.getEntries<Project>({
-    content_type: "project",
+    content_type: 'project',
     include: 4,
   });
   const pages = items.map((item) => ({
     params: { slug: item.fields.slug },
     props: {
       title: item.fields.title,
-      date: new Date(item.fields.date).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
+      date: new Date(item.fields.date).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
         // day: "numeric",
       }),
       description: item.fields.description,
@@ -161,16 +174,17 @@ const {
   link,
   type,
 } = Astro.props;
-const toneMedia = thumbnail ??
-  (media?.fields.file.contentType.includes("image") ? media : undefined);
+const toneMedia =
+  thumbnail ??
+  (media?.fields.file.contentType.includes('image') ? media : undefined);
 const toneSource = toneMedia?.fields.file.url
   ? `https:${toneMedia.fields.file.url}?fm=webp&w=64`
   : undefined;
 const heroTone = await getMediaTone(toneSource);
 
 const homepageLists = await contentfulClient.getEntries<HomepageProjectList>({
-  content_type: "homepageProjectList",
-  "fields.name": "Home Page Projects",
+  content_type: 'homepageProjectList',
+  'fields.name': 'Home Page Projects',
   include: 2,
 });
 const homepageProjects = homepageLists.items[0]?.fields.projects ?? [];
@@ -178,106 +192,103 @@ const currentProjectIndex = homepageProjects.findIndex(
   (project) => project.fields.slug === Astro.params.slug,
 );
 const recommendedProjects = [0, 1]
-  .map((offset) => homepageProjects[(currentProjectIndex + offset + 1) % homepageProjects.length])
+  .map(
+    (offset) =>
+      homepageProjects[
+        (currentProjectIndex + offset + 1) % homepageProjects.length
+      ],
+  )
   .filter((project) => project && project.fields.slug !== Astro.params.slug);
 ---
 
 <Layout props={Astro.props}>
-  <main class="flex flex-col gap-6 md:gap-12">
-    {
-      media && (
-        <div
-          class="min-h-96 h-[60vh] lg:h-[80vh] w-full relative z-0"
-          id="project-hero"
-          data-media-tone={heroTone}
-        >
-          <Media media={media} thumbnail={thumbnail} partiallyRounded />
-          <div class="absolute top-0 left-0 right-0 bottom-0 flex items-end">
-            <div
-              aria-hidden="true"
-              class="project-hero-gradient pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-36 rounded-b-2xl bg-gradient-to-t from-white/90 via-white/50 to-transparent"
-            ></div>
-            <hgroup class="project-hero-copy relative z-[2] w-full">
-              <div class="container px-5 pt-3 pb-5 mx-auto md:p-24 relative z-[15]">
-                <p class="">{type}</p>
-                <h1
-                  class:list={[
-                    "text-4xl md:text-6xl lg:text-8xl",
-                    heroTone === "dark" && "drop-shadow-lg",
-                  ]}
-                >
-                  {title}
-                </h1>
-              </div>
-              <div class="absolute top-0 right-0 bottom-0 left-0 progressive-blur-wrapper rounded-2xl overflow-y-hidden">
-                <div />
-                <div />
-                <div />
-                <div />
-                <div />
-                <div />
-              </div>
-            </hgroup>
-          </div>
+  <main class='flex flex-col gap-6 md:gap-12'>
+    {media && (
+      <div
+        class='min-h-96 h-[60vh] lg:h-[80vh] w-full relative z-0'
+        id='project-hero'
+        data-media-tone={heroTone}
+      >
+        <Media media={media} thumbnail={thumbnail} partiallyRounded />
+        <div class='absolute top-0 left-0 right-0 bottom-0 flex items-end'>
+          <div
+            aria-hidden='true'
+            class='project-hero-gradient pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-36 rounded-b-2xl bg-gradient-to-t from-white/90 via-white/50 to-transparent'
+          ></div>
+          <hgroup class='project-hero-copy relative z-[2] w-full'>
+            <div class='container px-9 pt-3 pb-5 mx-auto md:p-24 relative z-[15]'>
+              <p class=''>{type}</p>
+              <h1
+                class:list={[
+                  'text-4xl md:text-6xl lg:text-8xl',
+                  heroTone === 'dark' && 'drop-shadow-lg',
+                ]}
+              >
+                {title}
+              </h1>
+            </div>
+            <div class='absolute top-0 right-0 bottom-0 left-0 progressive-blur-wrapper rounded-2xl overflow-y-hidden'>
+              <div />
+              <div />
+              <div />
+              <div />
+              <div />
+              <div />
+            </div>
+          </hgroup>
         </div>
-      )
-    }
+      </div>
+    )}
 
-    <div class="grid gap-5 xl:grid-cols-2 container mx-auto px-5 md:px-24">
-      <div class="contents xl:block">
-        <div class="flex flex-col">
-          <p class="mb-5">{description}</p>
-          <div class="flex gap-3 mb-5">
-            {
-              link && (
-                <>
-                  <a
-                    href={link}
-                    class="cursor-pointer flex flex-row items-center gap-3"
-                  >
-                    <img src="/icons/link.svg" class="w-4 h-4" alt="" />
-                    <span class="truncate max-w-48 md:max-w-none underline decoration-dotted decoration-neutral-500 underline-offset-[0.2em]">
-                      {link}
-                    </span>
-                  </a>
-                  <p class="text-neutral-500">•</p>
-                </>
-              )
-            }
-            <time class="text-neutral-500 truncate">{date}</time>
+    <div class='grid gap-5 xl:grid-cols-2 container mx-auto px-9 md:px-24'>
+      <div class='contents xl:block'>
+        <div class='flex flex-col'>
+          <p class='mb-5'>{description}</p>
+          <div class='flex gap-3 mb-5'>
+            {link && (
+              <>
+                <a
+                  href={link}
+                  class='cursor-pointer flex flex-row items-center gap-3'
+                >
+                  <img src='/icons/link.svg' class='w-4 h-4' alt='' />
+                  <span class='truncate max-w-48 md:max-w-none underline decoration-dotted decoration-neutral-500 underline-offset-[0.2em]'>
+                    {link}
+                  </span>
+                </a>
+                <p class='text-neutral-500'>•</p>
+              </>
+            )}
+            <time class='text-neutral-500 truncate'>{date}</time>
           </div>
         </div>
       </div>
-      <div class="grid md:grid-cols-2 gap-5 xl:gap-12">
-        <div class="contents xl:flex flex-col gap-3">
-          <p class="text-neutral-500">Technologies</p>
-          <ul class="flex lg:flex-col flex-wrap gap-3">
-            {
-              technologies.map((item: string, index: number) => (
-                <>
-                  <li>{item}</li>
-                  <span class="lg:hidden text-neutral-500">
-                    {index < technologies.length - 1 && "•"}
-                  </span>
-                </>
-              ))
-            }
+      <div class='grid md:grid-cols-2 gap-5 xl:gap-12'>
+        <div class='contents xl:flex flex-col gap-3'>
+          <p class='text-neutral-500'>Technologies</p>
+          <ul class='flex lg:flex-col flex-wrap gap-3'>
+            {technologies.map((item: string, index: number) => (
+              <>
+                <li>{item}</li>
+                <span class='lg:hidden text-neutral-500'>
+                  {index < technologies.length - 1 && '•'}
+                </span>
+              </>
+            ))}
           </ul>
         </div>
-        <hr class="w-full border-black/10 md:hidden" />
-        <div class="contents xl:flex flex-col gap-3">
-          <p class="text-neutral-500">Scope</p>
-          <ul class="flex lg:flex-col flex-wrap gap-3">
-            {
-              scope.map((item: string, index: number) => (
-                <>
-                  <li>{item}</li>
-                  <span class="lg:hidden text-neutral-500">
-                    {index < scope.length - 1 && "•"}
-                  </span>
-                </>
-              ))
-            }
+        <hr class='w-full border-black/10 md:hidden' />
+        <div class='contents xl:flex flex-col gap-3'>
+          <p class='text-neutral-500'>Scope</p>
+          <ul class='flex lg:flex-col flex-wrap gap-3'>
+            {scope.map((item: string, index: number) => (
+              <>
+                <li>{item}</li>
+                <span class='lg:hidden text-neutral-500'>
+                  {index < scope.length - 1 && '•'}
+                </span>
+              </>
+            ))}
           </ul>
         </div>
       </div>
@@ -285,12 +296,12 @@ const recommendedProjects = [0, 1]
 
     <article
       set:html={content}
-      class="prose prose-neutral max-w-none prose-headings:container prose-headings:px-5 prose-headings:lg:px-24 prose-p:container prose-p:mx-auto prose-p:px-5 lg:prose-p:px-24 prose-headings:mx-auto prose-blockquote:text-4xl prose-blockquote:font-bold prose-blockquote:not-italic quoteless prose-blockquote:text-center prose-blockquote:p-0 prose-blockquote:border-none"
-      id="content"
+      class='prose prose-neutral max-w-none prose-headings:container prose-headings:px-9 md:prose-headings:px-5 lg:prose-headings:px-24 prose-p:container prose-p:mx-auto prose-p:px-9 md:prose-p:px-5 lg:prose-p:px-24 prose-headings:mx-auto prose-blockquote:text-4xl prose-blockquote:font-bold prose-blockquote:not-italic quoteless prose-blockquote:text-center prose-blockquote:p-0 prose-blockquote:border-none'
+      id='content'
     />
 
-    <section class="container px-5 md:px-24 mx-auto mb-5">
-      <h2 class="text-xl mb-4">More Projects</h2>
+    <section class='container px-5 md:px-24 mx-auto mb-5'>
+      <h2 class='text-xl mb-4 px-4 md:px-0'>More Projects</h2>
       <ProjectList
         projects={recommendedProjects.map(({ fields }) => fields)}
         showDescriptions={false}
@@ -299,31 +310,31 @@ const recommendedProjects = [0, 1]
   </main>
 
   <script data-astro-rerun is:inline>
-    const projectHero = document.getElementById("project-hero");
-    const projectPageHeader = document.getElementById("header");
+    const projectHero = document.getElementById('project-hero');
+    const projectPageHeader = document.getElementById('header');
 
     const observerMain = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.intersectionRatio >= 0.1) {
-            projectPageHeader.classList.add("alt");
+            projectPageHeader.classList.add('alt');
             projectPageHeader.dataset.mediaTone = projectHero.dataset.mediaTone;
           } else {
-            projectPageHeader.classList.remove("alt");
+            projectPageHeader.classList.remove('alt');
             delete projectPageHeader.dataset.mediaTone;
           }
         });
       },
       {
         threshold: [0, 0.1], // 0 and 10% visibility
-      }
+      },
     );
 
     observerMain.observe(projectHero);
   </script>
 
   <style is:global>
-    #project-hero[data-media-tone="dark"] .project-hero-gradient {
+    #project-hero[data-media-tone='dark'] .project-hero-gradient {
       background: linear-gradient(
         to top,
         rgb(0 0 0 / 0.9),
@@ -332,15 +343,15 @@ const recommendedProjects = [0, 1]
       );
     }
 
-    #project-hero[data-media-tone="dark"] .project-hero-copy {
+    #project-hero[data-media-tone='dark'] .project-hero-copy {
       color: white;
     }
 
-    #project-hero[data-media-tone="light"] .project-hero-copy {
+    #project-hero[data-media-tone='light'] .project-hero-copy {
       color: black;
     }
 
-    #project-hero :where([class*="rounded-"]) {
+    #project-hero :where([class*='rounded-']) {
       corner-shape: round;
     }
 
@@ -363,7 +374,6 @@ const recommendedProjects = [0, 1]
       aspect-ratio: 16 / 9;
       overflow: hidden;
       border-radius: 1.5rem;
-      background: #f2f2f7;
       scroll-snap-align: center;
     }
 
@@ -376,8 +386,12 @@ const recommendedProjects = [0, 1]
     }
 
     #content .phone-mockup-wrap {
+      box-sizing: border-box;
       display: flex;
       justify-content: center;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
     }
 
     #content .phone-mockup-frame {
@@ -399,9 +413,14 @@ const recommendedProjects = [0, 1]
       max-width: 100%;
       max-height: 100%;
       margin: 0;
-      border-radius: 1.5rem;
+      border-radius: 4rem !important;
       object-fit: contain;
       box-shadow: 0 2px 12px rgb(0 0 0 / 12%);
+    }
+
+    #content .phone-mockup-frame video {
+      height: 100%;
+      aspect-ratio: 9 / 19.5;
     }
 
     #content .project-carousel-controls {
@@ -413,31 +432,55 @@ const recommendedProjects = [0, 1]
       color: #2e2e2e;
     }
 
-    #content .project-carousel-controls blossom-dots {
-      --blossom-dot-size: 0.4rem;
-      --blossom-dot-color: #2e2e2e;
-      display: flex;
-      justify-content: center;
-    }
-
     #content .project-carousel-controls blossom-prev,
     #content .project-carousel-controls blossom-next {
       display: inline-flex;
-      min-width: 32px;
-      min-height: 32px;
+      width: 32px;
+      height: 32px;
       align-items: center;
       justify-content: center;
       border-radius: 999px;
-      background: #f2f2f7;
-      font-size: 18px;
-      line-height: 1;
+      border: 0;
+      padding: 0;
+    }
+
+    #content .project-carousel-arrow {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    #content blossom-dots {
+      --blossom-dot-size: 8px;
+      --blossom-dot-radius: 50%;
+      --blossom-dot-color: #000;
+      --blossom-dot-opacity: 0.12;
+      --blossom-dot-hover-opacity: 0.5;
+      --blossom-dot-active-opacity: 0.8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 9999px;
     }
 
     #content {
       color: #2e2e2e;
-      font-size: 20px;
+      /* font-size: 20px; */
       line-height: 1.45;
       overflow-wrap: anywhere;
+    }
+
+    #content a {
+      font-weight: 400;
     }
 
     #content .project-award {
@@ -446,11 +489,11 @@ const recommendedProjects = [0, 1]
       max-width: 576px;
       margin: 24px auto;
       display: flex;
+      flex-direction: column;
       align-items: flex-start;
       gap: 12px;
       padding: 24px;
       border-radius: 12px;
-      background: #f5f5f4;
       color: #000;
       font-size: 16px;
       line-height: 19px;
@@ -458,22 +501,19 @@ const recommendedProjects = [0, 1]
 
     @media (min-width: 768px) {
       #content .project-award {
-        width: 100%;
-        max-width: 576px;
+        width: calc(100% + 3rem);
+        max-width: calc(576px + 3rem);
+        margin-inline: auto;
       }
     }
 
     #content .project-award-icon {
-      position: relative;
       flex: none;
-      width: 24px;
-      height: 24px;
+      width: 30px;
+      height: 26px;
     }
 
     #content .project-award-icon img {
-      position: absolute;
-      top: -1px;
-      left: -3px;
       display: block;
       width: 30px;
       height: 26px;
@@ -515,7 +555,8 @@ const recommendedProjects = [0, 1]
       outline-offset: 3px;
     }
 
-    #content :is(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, pre, table, dl) {
+    #content
+      :is(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, pre, table, dl) {
       max-width: 768px;
       margin-inline: auto;
     }
@@ -542,7 +583,7 @@ const recommendedProjects = [0, 1]
     }
 
     #content ul > li::before {
-      content: "•";
+      content: '•';
       position: absolute;
       inset-inline-start: -1em;
       color: #bdbdbd;
@@ -561,13 +602,10 @@ const recommendedProjects = [0, 1]
     }
 
     #content .full-bleed-media {
-      position: relative;
-      left: 50%;
-      width: 100vw;
-      max-width: 100vw;
+      width: 100%;
+      max-width: 100%;
       box-sizing: border-box;
       padding-inline: 0;
-      transform: translateX(-50%);
     }
 
     #content .full-bleed-media + .full-bleed-media {
@@ -593,15 +631,15 @@ const recommendedProjects = [0, 1]
       quotes: none !important;
     }
 
-    #header.alt[data-nav-open="false"],
-    #header.alt[data-nav-open=""] {
+    #header.alt[data-nav-open='false'],
+    #header.alt[data-nav-open=''] {
       background-color: transparent;
       backdrop-filter: none;
       color: white;
     }
 
-    #header.alt[data-media-tone="light"][data-nav-open="false"],
-    #header.alt[data-media-tone="light"][data-nav-open=""] {
+    #header.alt[data-media-tone='light'][data-nav-open='false'],
+    #header.alt[data-media-tone='light'][data-nav-open=''] {
       color: black;
     }
 
@@ -614,7 +652,7 @@ const recommendedProjects = [0, 1]
     .progressive-blur-wrapper:before {
       position: absolute;
       inset: 0;
-      content: "";
+      content: '';
       z-index: 1;
       backdrop-filter: blur(0.5px);
       -webkit-backdrop-filter: blur(0.5px);
@@ -707,7 +745,7 @@ const recommendedProjects = [0, 1]
     .progressive-blur-wrapper:after {
       position: absolute;
       inset: 0;
-      content: "";
+      content: '';
       z-index: 8;
       backdrop-filter: blur(64px);
       -webkit-backdrop-filter: blur(64px);
@@ -718,32 +756,42 @@ const recommendedProjects = [0, 1]
       );
     }
 
-    #project-hero[data-media-tone="dark"] .progressive-blur-wrapper > div:nth-of-type(2) {
+    #project-hero[data-media-tone='dark']
+      .progressive-blur-wrapper
+      > div:nth-of-type(2) {
       backdrop-filter: blur(2px) brightness(0.8);
       -webkit-backdrop-filter: blur(2px) brightness(0.8);
     }
 
-    #project-hero[data-media-tone="dark"] .progressive-blur-wrapper > div:nth-of-type(3) {
+    #project-hero[data-media-tone='dark']
+      .progressive-blur-wrapper
+      > div:nth-of-type(3) {
       backdrop-filter: blur(4px) brightness(0.8);
       -webkit-backdrop-filter: blur(4px) brightness(0.8);
     }
 
-    #project-hero[data-media-tone="dark"] .progressive-blur-wrapper > div:nth-of-type(4) {
+    #project-hero[data-media-tone='dark']
+      .progressive-blur-wrapper
+      > div:nth-of-type(4) {
       backdrop-filter: blur(8px) brightness(0.7);
       -webkit-backdrop-filter: blur(8px) brightness(0.7);
     }
 
-    #project-hero[data-media-tone="dark"] .progressive-blur-wrapper > div:nth-of-type(5) {
+    #project-hero[data-media-tone='dark']
+      .progressive-blur-wrapper
+      > div:nth-of-type(5) {
       backdrop-filter: blur(16px) brightness(0.7);
       -webkit-backdrop-filter: blur(16px) brightness(0.7);
     }
 
-    #project-hero[data-media-tone="dark"] .progressive-blur-wrapper > div:nth-of-type(6) {
+    #project-hero[data-media-tone='dark']
+      .progressive-blur-wrapper
+      > div:nth-of-type(6) {
       backdrop-filter: blur(32px) brightness(0.7);
       -webkit-backdrop-filter: blur(32px) brightness(0.7);
     }
 
-    #project-hero[data-media-tone="dark"] .progressive-blur-wrapper:after {
+    #project-hero[data-media-tone='dark'] .progressive-blur-wrapper:after {
       backdrop-filter: blur(64px) brightness(0.6);
       -webkit-backdrop-filter: blur(64px) brightness(0.6);
     }
@@ -757,6 +805,10 @@ const recommendedProjects = [0, 1]
       .grid-section {
         grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
       }
+    }
+
+    #content .grid-section > * {
+      min-width: 0;
     }
   </style>
 </Layout>

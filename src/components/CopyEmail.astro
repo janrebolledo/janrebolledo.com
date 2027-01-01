@@ -1,0 +1,114 @@
+---
+import CopyEmailIcon from "./Icons/CopyEmail.astro";
+
+const { email = "janr@cpp.edu", class: className = "" } = Astro.props;
+---
+
+<button
+  type="button"
+  data-copy-email={email}
+  class:list={[
+    "copy-email inline-grid w-max cursor-pointer [place-items:center_start] border-0 bg-transparent p-0 text-left text-inherit underline decoration-current decoration-[0.04em] underline-offset-[0.12em] [font:inherit] [line-height:inherit]",
+    className,
+  ]}
+  aria-label={`Copy ${email}`}
+>
+  <span class="copy-email__label">{email}</span>
+  <span class="copy-email__copy" aria-hidden="true">
+    copy email <CopyEmailIcon />
+  </span>
+  <span class="copy-email__status" aria-hidden="true">email copied</span>
+</button>
+
+<style>
+  .copy-email__label,
+  .copy-email__copy,
+  .copy-email__status {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transition:
+      opacity 220ms ease,
+      filter 220ms ease,
+      transform 220ms ease;
+  }
+
+  .copy-email__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.12em);
+  }
+
+  .copy-email__copy :global(svg) {
+    width: 1em;
+    height: 1em;
+    flex: none;
+  }
+
+  .copy-email__status {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.12em);
+  }
+
+  .copy-email:focus-visible .copy-email__label {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-0.12em);
+  }
+
+  .copy-email:focus-visible .copy-email__copy {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .copy-email:hover .copy-email__label {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(-0.12em);
+    }
+
+    .copy-email:hover .copy-email__copy {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+  }
+
+  .copy-email[data-copied="true"] {
+    color: #34c759;
+  }
+
+  .copy-email[data-copied="true"] .copy-email__label,
+  .copy-email[data-copied="true"] .copy-email__copy {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-0.12em);
+  }
+
+  .copy-email[data-copied="true"] .copy-email__status {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+
+  .copy-email:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 0.12em;
+    border-radius: 0.08em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copy-email__label,
+    .copy-email__copy,
+    .copy-email__status {
+      transform: none;
+      filter: none;
+      transition: opacity 150ms ease-out;
+    }
+  }
+</style>

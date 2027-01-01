@@ -24,7 +24,7 @@ const hasCarousel = typeof content === "string" && content.includes("<blossom-ca
       </>
     )}
   </head>
-  <body class="bg-white font-medium">
+  <body class="bg-white">
     <div id="site-shell">
       <Header />
       <slot />
@@ -41,7 +41,7 @@ const hasCarousel = typeof content === "string" && content.includes("<blossom-ca
   const originalLabels = new WeakMap<HTMLButtonElement, string>();
 
   const showButtonStatus = (button: HTMLButtonElement, label: string) => {
-    const hasAnimatedCopy = button.classList.contains("hero-contact") || button.classList.contains("hero-chat-email");
+    const hasAnimatedCopy = button.classList.contains("hero-contact") || button.classList.contains("copy-email");
 
     if (!originalLabels.has(button)) {
       originalLabels.set(button, button.innerHTML);
@@ -99,7 +99,7 @@ const hasCarousel = typeof content === "string" && content.includes("<blossom-ca
 </script>
 <style is:global>
   @supports (corner-shape: squircle) {
-    :where([class*="rounded-"]:not(.progressive-blur-wrapper)) {
+    :where([class*="rounded-"]:not(.progressive-blur-wrapper):not(.project-sheet-close):not(#header)) {
       corner-shape: squircle;
     }
   }

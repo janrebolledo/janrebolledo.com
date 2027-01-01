@@ -1,222 +1,376 @@
 ---
-import { contentfulClient } from "../lib/contentful";
-import type { HomepageProjectList } from "../lib/contentful";
-import Layout from "../Layout/Layout.astro";
-import ProjectList from "../components/ProjectList.astro";
-import Polaroid from "../components/Polaroid.astro";
-import CopyEmail from "../components/Icons/CopyEmail.astro";
-import ProjectSheet from "../components/ProjectSheet";
-import { Image } from "astro:assets";
+import { contentfulClient } from '../lib/contentful';
+import type { HomepageProjectList } from '../lib/contentful';
+import Layout from '../Layout/Layout.astro';
+import ProjectList from '../components/ProjectList.astro';
+import Polaroid from '../components/Polaroid.astro';
+import CopyEmail from '../components/CopyEmail.astro';
+import ProjectSheet from '../components/ProjectSheet';
+import { Image } from 'astro:assets';
 
-import msft from "../assets/msft.png";
-import dia from "../assets/dia.png";
-import broncoStartupChallenge from "../assets/bronco-startup-challenge.jpg";
-import tattooLogo from "../assets/tattoo.jpg";
-import tiktokTrend from "../assets/tiktok-trend.jpg";
-import jan from "../assets/jan.jpg";
-import designsUnderline from "../assets/designs-underline.svg";
-import developsArrowUp from "../assets/develops-arrow-up.svg";
+import msft from '../assets/msft.png';
+import dia from '../assets/dia.png';
+import cpp from '../assets/cpp.png';
+import jan from '../assets/jan.jpg';
+import tiktokTrend from '../assets/tiktok-trend.jpg';
+import designsUnderline from '../assets/designs-underline.svg';
+import developsArrowUp from '../assets/develops-arrow-up.svg';
 
 const homepageLists = await contentfulClient.getEntries<HomepageProjectList>({
-  content_type: "homepageProjectList",
-  "fields.name": "Home Page Projects",
+  content_type: 'homepageProjectList',
+  'fields.name': 'Home Page Projects',
   include: 2,
 });
 const projects =
   homepageLists.items[0]?.fields.projects.map(({ fields }) => fields) ?? [];
 
 const props = {
-  title: "Jan Rebolledo",
-  description: "Curating experiences that people feel.",
+  title: 'Jan Rebolledo',
+  description: 'Curating experiences that people feel.',
 };
 ---
 
 <Layout props={props}>
   <main>
     <section
-      id="hero"
-      class="container px-5 md:px-24 mx-auto mt-48 mb-24 flex flex-col items-center relative"
+      id='hero'
+      class='container px-9 md:px-24 mx-auto mt-48 mb-24 flex flex-col items-center relative'
     >
-      <div class="flex w-full max-w-[567px] flex-col items-start gap-4">
-      <Polaroid src={jan} objectPosition="center" />
-      <h1
-        class="text-4xl md:text-5xl w-full text-balance text-left relative"
-      >
-        Jan Rebolledo <span class="hero-design-selection">designs
-          <Image
-            src={designsUnderline}
-            alt=""
-            width={325}
-            height={2}
-            class="hero-design-selection__line"
-            aria-hidden="true"
-          />
-          <span class="hero-design-selection__handle hero-design-selection__handle--top-left" aria-hidden="true"></span>
-          <span class="hero-design-selection__handle hero-design-selection__handle--top-right" aria-hidden="true"></span>
-          <span class="hero-design-selection__handle hero-design-selection__handle--bottom-left" aria-hidden="true"></span>
-          <span class="hero-design-selection__handle hero-design-selection__handle--bottom-right" aria-hidden="true"></span>
-        </span> &amp; <span class="hero-develops-pill border border-gray-200" data-thinking="false">
-          <span class="hero-develops-pill__labels">
-            <span class="hero-develops-pill__label hero-develops-pill__label--develops">develops</span>
-            <span class="hero-develops-pill__label hero-develops-pill__label--thinking" aria-hidden="true" data-nosnippet>thinking...</span>
+      <div class='flex w-full max-w-[567px] flex-col items-start gap-4'>
+        <Polaroid src={jan} objectPosition='center' />
+        <h1 class='text-4xl md:text-5xl w-full text-balance text-left relative'>
+          Jan Rebolledo{' '}
+          <span class='hero-design-selection'>
+            designs
+            <Image
+              src={designsUnderline}
+              alt=''
+              width={325}
+              height={2}
+              class='hero-design-selection__line'
+              aria-hidden='true'
+            />
+            <span
+              class='hero-design-selection__handle hero-design-selection__handle--top-left'
+              aria-hidden='true'
+            ></span>
+            <span
+              class='hero-design-selection__handle hero-design-selection__handle--top-right'
+              aria-hidden='true'
+            ></span>
+            <span
+              class='hero-design-selection__handle hero-design-selection__handle--bottom-left'
+              aria-hidden='true'
+            ></span>
+            <span
+              class='hero-design-selection__handle hero-design-selection__handle--bottom-right'
+              aria-hidden='true'
+            ></span>
+          </span>{' '}
+          &amp;{' '}
+          <span
+            class='hero-develops-pill border border-gray-200'
+            data-thinking='false'
+          >
+            <span class='hero-develops-pill__labels'>
+              <span class='hero-develops-pill__label hero-develops-pill__label--develops'>
+                develops
+              </span>
+              <span
+                class='hero-develops-pill__label hero-develops-pill__label--thinking'
+                aria-hidden='true'
+                data-nosnippet
+              >
+                thinking...
+              </span>
+            </span>
+            <button
+              type='button'
+              class='hero-develops-pill__button'
+              aria-label='Show thinking animation'
+              data-thinking-trigger
+            >
+              <Image
+                src={developsArrowUp}
+                alt=''
+                width={64}
+                height={64}
+                class='hero-develops-pill__arrow'
+                aria-hidden='true'
+              />
+            </button>
+          </span>{' '}
+          thoughtful software for{' '}
+          <span>
+            <svg
+              xmlns='http://www.w3.org/2000/svg'
+              width='24'
+              height='20'
+              viewBox='0 0 24 20'
+              fill='none'
+              class='mr-[0.2em] inline-block h-auto w-[1em] align-[-0.08em]'
+              aria-hidden='true'
+              focusable='false'
+            >
+              <path
+                d='M7.60547 4.78516C6.66016 4.78516 5.90234 4.02734 5.90234 3.08984C5.90234 2.14453 6.66016 1.38672 7.60547 1.38672C8.55078 1.38672 9.30859 2.14453 9.30859 3.08984C9.30859 4.02734 8.55078 4.78516 7.60547 4.78516ZM16.3867 4.78516C15.4414 4.78516 14.6836 4.02734 14.6836 3.08984C14.6836 2.14453 15.4414 1.38672 16.3867 1.38672C17.3242 1.38672 18.082 2.14453 18.082 3.08984C18.082 4.02734 17.3242 4.78516 16.3867 4.78516ZM7.59766 12.1211C7.27734 12.1211 7.16016 12.3398 6.97266 12.9023C6.71484 13.6914 5.91797 16.9648 5.66016 17.9258C5.52734 18.4102 5.26953 18.6133 4.90234 18.6133C4.41016 18.6133 4.09766 18.1602 4.23828 17.668C4.29297 17.457 5.42578 12.7227 5.58203 11.7461C5.74609 10.7461 5.76953 8.56641 5.76172 7.89453C5.74609 7.42578 5.51953 7.11328 5.14453 7.04297C4.77734 6.97266 1.80859 6.59766 1.37891 6.50391C1.04297 6.43359 0.824219 6.12891 0.824219 5.76953C0.824219 5.31641 1.14453 5.04297 1.48828 5.04297C1.60547 5.04297 1.74609 5.07422 1.87109 5.10547C3.08984 5.33984 5.74609 5.55078 7.59766 5.60547C9.22266 5.65234 10.957 5.69141 12.0352 5.69141C13.0977 5.69141 14.793 5.65234 16.3867 5.60547C18.2617 5.53516 20.8945 5.32422 22.1055 5.10547C22.2539 5.07422 22.3789 5.04297 22.5117 5.04297C22.8242 5.04297 23.1758 5.31641 23.1758 5.76953C23.1758 6.12891 22.9414 6.40234 22.6133 6.50391C22.1992 6.63672 19.2148 6.95703 18.8477 7.04297C18.457 7.12891 18.2539 7.42578 18.2539 7.89453C18.2461 8.56641 18.2461 10.7461 18.3945 11.7461C18.5508 12.7227 19.6914 17.457 19.7461 17.668C19.8789 18.1602 19.582 18.6133 19.082 18.6133C18.7227 18.6133 18.457 18.4102 18.3398 17.9258C18.1055 16.957 17.2695 13.6758 17.0352 12.9023C16.8633 12.3242 16.7148 12.1211 16.3867 12.1211C16.0664 12.1211 15.9414 12.3398 15.7539 12.9023C15.5039 13.6914 14.6992 16.9648 14.4414 17.9258C14.3086 18.4102 14.0586 18.6133 13.6914 18.6133C13.1992 18.6133 12.8867 18.1602 13.0195 17.668C13.082 17.457 14.2148 12.7227 14.3711 11.7461C14.5352 10.7461 14.5586 8.56641 14.543 7.94141C14.5352 7.40234 14.293 7.14453 13.8164 7.06641C13.3555 6.98828 12.668 6.95703 12.0039 6.95703C11.3633 6.94922 10.6445 6.98828 10.1914 7.06641C9.71484 7.14453 9.47266 7.40234 9.45703 7.94141C9.44922 8.56641 9.46484 10.7461 9.61328 11.7461C9.76172 12.7227 10.9102 17.457 10.957 17.668C11.0898 18.1602 10.793 18.6133 10.293 18.6133C9.92578 18.6133 9.66797 18.4102 9.55078 17.9258C9.31641 16.957 8.48828 13.6758 8.24609 12.9023C8.07422 12.3242 7.93359 12.1211 7.59766 12.1211Z'
+                fill='#08F'
+              />
+            </svg>
+            humans.
           </span>
-          <button
-            type="button"
-            class="hero-develops-pill__button"
-            aria-label="Show thinking animation"
-            data-thinking-trigger
+        </h1>
+        <p class='mt-4 text-neutral-500 leading-relaxed'>
+          Returning to
+          <a
+            href='https://www.microsoft.com/'
+            target='_blank'
+            rel='noopener noreferrer'
+            class='whitespace-nowrap font-medium text-black'
           >
             <Image
-              src={developsArrowUp}
-              alt=""
-              width={64}
-              height={64}
-              class="hero-develops-pill__arrow"
-              aria-hidden="true"
+              src={msft}
+              alt=''
+              width={48}
+              height={48}
+              quality={100}
+              class='mr-1 inline-block h-5 w-5 object-contain align-[-0.25em]'
+              format='webp'
             />
-          </button>
-        </span> thoughtful software for <span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="20" viewBox="0 0 24 20" fill="none" class="mr-[0.2em] inline-block h-auto w-[1em] align-[-0.08em]" aria-hidden="true" focusable="false">
-          <path d="M7.60547 4.78516C6.66016 4.78516 5.90234 4.02734 5.90234 3.08984C5.90234 2.14453 6.66016 1.38672 7.60547 1.38672C8.55078 1.38672 9.30859 2.14453 9.30859 3.08984C9.30859 4.02734 8.55078 4.78516 7.60547 4.78516ZM16.3867 4.78516C15.4414 4.78516 14.6836 4.02734 14.6836 3.08984C14.6836 2.14453 15.4414 1.38672 16.3867 1.38672C17.3242 1.38672 18.082 2.14453 18.082 3.08984C18.082 4.02734 17.3242 4.78516 16.3867 4.78516ZM7.59766 12.1211C7.27734 12.1211 7.16016 12.3398 6.97266 12.9023C6.71484 13.6914 5.91797 16.9648 5.66016 17.9258C5.52734 18.4102 5.26953 18.6133 4.90234 18.6133C4.41016 18.6133 4.09766 18.1602 4.23828 17.668C4.29297 17.457 5.42578 12.7227 5.58203 11.7461C5.74609 10.7461 5.76953 8.56641 5.76172 7.89453C5.74609 7.42578 5.51953 7.11328 5.14453 7.04297C4.77734 6.97266 1.80859 6.59766 1.37891 6.50391C1.04297 6.43359 0.824219 6.12891 0.824219 5.76953C0.824219 5.31641 1.14453 5.04297 1.48828 5.04297C1.60547 5.04297 1.74609 5.07422 1.87109 5.10547C3.08984 5.33984 5.74609 5.55078 7.59766 5.60547C9.22266 5.65234 10.957 5.69141 12.0352 5.69141C13.0977 5.69141 14.793 5.65234 16.3867 5.60547C18.2617 5.53516 20.8945 5.32422 22.1055 5.10547C22.2539 5.07422 22.3789 5.04297 22.5117 5.04297C22.8242 5.04297 23.1758 5.31641 23.1758 5.76953C23.1758 6.12891 22.9414 6.40234 22.6133 6.50391C22.1992 6.63672 19.2148 6.95703 18.8477 7.04297C18.457 7.12891 18.2539 7.42578 18.2539 7.89453C18.2461 8.56641 18.2461 10.7461 18.3945 11.7461C18.5508 12.7227 19.6914 17.457 19.7461 17.668C19.8789 18.1602 19.582 18.6133 19.082 18.6133C18.7227 18.6133 18.457 18.4102 18.3398 17.9258C18.1055 16.957 17.2695 13.6758 17.0352 12.9023C16.8633 12.3242 16.7148 12.1211 16.3867 12.1211C16.0664 12.1211 15.9414 12.3398 15.7539 12.9023C15.5039 13.6914 14.6992 16.9648 14.4414 17.9258C14.3086 18.4102 14.0586 18.6133 13.6914 18.6133C13.1992 18.6133 12.8867 18.1602 13.0195 17.668C13.082 17.457 14.2148 12.7227 14.3711 11.7461C14.5352 10.7461 14.5586 8.56641 14.543 7.94141C14.5352 7.40234 14.293 7.14453 13.8164 7.06641C13.3555 6.98828 12.668 6.95703 12.0039 6.95703C11.3633 6.94922 10.6445 6.98828 10.1914 7.06641C9.71484 7.14453 9.47266 7.40234 9.45703 7.94141C9.44922 8.56641 9.46484 10.7461 9.61328 11.7461C9.76172 12.7227 10.9102 17.457 10.957 17.668C11.0898 18.1602 10.793 18.6133 10.293 18.6133C9.92578 18.6133 9.66797 18.4102 9.55078 17.9258C9.31641 16.957 8.48828 13.6758 8.24609 12.9023C8.07422 12.3242 7.93359 12.1211 7.59766 12.1211Z" fill="#08F" />
-        </svg>humans</span>.
-      </h1>
-      <p class="mt-4 text-neutral-500 leading-relaxed">
-        Returning to
-        <a
-          href="https://www.microsoft.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="whitespace-nowrap font-medium text-black"
-        >
-          <Image
-            src={msft}
-            alt=""
-            width={48}
-            height={48}
-            quality={100}
-            class="mr-1 inline-block h-5 w-5 object-contain align-[-0.25em]"
-            format="webp"
-          />Microsoft
-        </a>
-        summer '27.
-      </p>
-      <p class="mt-8 flex flex-wrap items-baseline gap-[0.25em] text-neutral-500">
-        <span>Say hi</span>
-        <button
-          type="button"
-          data-copy-email="jan@janrebolledo.com"
-          class="hero-chat-email inline-grid w-max cursor-pointer [place-items:center_start] border-0 bg-transparent p-0 text-left text-inherit underline decoration-current decoration-[0.04em] underline-offset-[0.12em] [font:inherit] [line-height:inherit]"
-          aria-label="Copy jan@janrebolledo.com"
-        >
-          <span class="hero-chat-email__label">jan@janrebolledo.com</span>
-          <span class="hero-chat-email__copy" aria-hidden="true">
-            copy email <CopyEmail />
-          </span>
-          <span class="hero-chat-email__status" aria-hidden="true">email copied</span>
-        </button>
-      </p>
+            Microsoft
+          </a>
+          summer '27.
+        </p>
+        <p class='mt-8 flex flex-wrap items-baseline gap-[0.25em] text-neutral-500'>
+          <span>Say hi at</span>
+          <CopyEmail class='hero-chat-email' />
+        </p>
       </div>
     </section>
   </main>
-  <section id="work">
-    <div class="w-full px-5 md:px-24">
+  <section id='work'>
+    <div class='w-full px-5 md:px-24'>
       <ProjectList projects={projects} />
     </div>
   </section>
   <section
-    id="awards"
-    class="container mx-auto px-5 md:px-24 pt-12 pb-6"
-    aria-labelledby="awards-heading"
+    id='about'
+    class='container mx-auto px-9 md:px-24 pt-24 mb-24'
+    aria-labelledby='about-heading'
   >
-    <div class="mx-auto w-full max-w-3xl">
-      <h2
-        id="awards-heading"
-        class="py-[42px] text-center text-2xl text-balance"
-      >
-        Extra Curriculars
+    <div class='mx-auto w-full max-w-[567px]'>
+      <h2 id='about-heading' class='mb-6 text-2xl'>
+        About
       </h2>
-      <div class="flex w-full items-center justify-between gap-4 py-4 text-xl">
-        <a
-          href="https://lnkd.in/p/gM2BHmGe"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="award-link min-w-0 text-balance underline decoration-dotted decoration-neutral-500 underline-offset-[0.2em]"
-          data-preview-id="bronco"
-        >
-          Bronco Startup Challenge, Top 5 Pitch
-        </a>
-        <span class="shrink-0 text-neutral-500">2026</span>
+      <div class='space-y-5 text-base leading-relaxed'>
+        <p>
+          I am a product designer and software engineer originally from
+          Hesperia, California.
+        </p>
+        <p>
+          My curiosity guides me. I learned how to dual boot Ubuntu on my
+          Chromebook at 10-years-old to play Minecraft. Today, I study computer
+          science at <a
+            href='https://www.cpp.edu/'
+            target='_blank'
+            rel='noopener noreferrer'
+            class='whitespace-nowrap font-medium text-black'
+          ><Image
+              src={cpp}
+              alt=''
+              width={48}
+              height={48}
+              quality={100}
+              class='mr-1 inline-block h-5 w-5 object-contain align-[-0.25em]'
+              format='webp'
+            />Cal Poly Pomona</a
+          > and will return for a third summer internship at <a
+            href='https://www.microsoft.com/'
+            target='_blank'
+            rel='noopener noreferrer'
+            class='whitespace-nowrap font-medium text-black'
+          ><Image
+              src={msft}
+              alt=''
+              width={48}
+              height={48}
+              quality={100}
+              class='mr-1 inline-block h-5 w-5 object-contain align-[-0.25em]'
+              format='webp'
+            />Microsoft</a
+          >. <a
+            href='https://www.linkedin.com/feed/update/urn:li:activity:7419408781886873600/'
+            target='_blank'
+            rel='noopener noreferrer'
+            class='award-link text-inherit underline decoration-dotted decoration-neutral-500 underline-offset-[0.2em]'
+            data-preview-id='tiktok-trend'
+          >I make TikToks</a
+          >, bake bread, am a Strava and AllTrails fiend, and love journaling.
+        </p>
+        <p>
+          I live, work, and study on the traditional territory of the Tongva
+          people.
+        </p>
+        <p>
+          I do contract work during the school year. If you're interested in
+          working together, say hi at <CopyEmail class='hero-chat-email' />
+        </p>
       </div>
-      <div class="flex w-full items-center justify-between gap-4 py-4 text-xl">
-        <a
-          href="https://www.linkedin.com/feed/update/urn:li:activity:7419408781886873600/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="award-link min-w-0 text-balance underline decoration-dotted decoration-neutral-500 underline-offset-[0.2em]"
-          data-preview-id="tiktok-trend"
-        >
-          I started a TikTok trend
-        </a>
-        <span class="shrink-0 text-neutral-500">2025</span>
-      </div>
-      <div class="flex w-full items-center justify-between gap-4 py-4 text-xl">
-        <a
-          href="https://www.instagram.com/losgemelosdesinaloa/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="award-link min-w-0 text-balance underline decoration-dotted decoration-neutral-500 underline-offset-[0.2em]"
-          data-preview-id="tattoo"
-          data-rotation="-1deg"
-        >
-          Logo design, tattooed by Los Gemelos de Sinaloa
-        </a>
-        <span class="shrink-0 text-neutral-500">2024</span>
+
+      <div class='mt-10'>
+        <div class='favorite-words-tip' data-favorite-words-tip>
+          <h3 class='mb-3 text-lg'>
+            <button
+              type='button'
+              class='inline-flex items-center gap-1 text-black underline decoration-dotted decoration-neutral-500 underline-offset-4'
+              aria-expanded='false'
+              aria-controls='favorite-words-explanation'
+              aria-describedby='favorite-words-explanation'
+              data-favorite-words-trigger
+            >
+              My favorite words
+              <svg
+                xmlns='http://www.w3.org/2000/svg'
+                width='17'
+                height='17'
+                viewBox='0 0 17 17'
+                fill='none'
+                aria-hidden='true'
+                class='shrink-0 text-neutral-500'
+              >
+                <path
+                  d='M8.07 16.14C12.52 16.14 16.14 12.52 16.14 8.07C16.14 3.62 12.52 0 8.07 0C3.62 0 0 3.62 0 8.07C0 12.52 3.62 16.14 8.07 16.14ZM8.07 14.55C4.48 14.55 1.58 11.66 1.58 8.07C1.58 4.48 4.48 1.58 8.07 1.58C11.65 1.58 14.55 4.48 14.55 8.07C14.55 11.66 11.65 14.55 8.07 14.55ZM8.01 5.59C8.62 5.59 9.11 5.1 9.11 4.5C9.11 3.88 8.62 3.4 8.01 3.4C7.41 3.4 6.92 3.88 6.92 4.5C6.92 5.1 7.41 5.59 8.01 5.59ZM6.32 12.29H10.15C10.5 12.29 10.76 12.04 10.76 11.69C10.76 11.36 10.5 11.09 10.15 11.09H8.97V7.48C8.97 7.02 8.74 6.72 8.31 6.72H6.46C6.12 6.72 5.84 6.98 5.84 7.31C5.84 7.66 6.12 7.91 6.46 7.91H7.62V11.09H6.32C5.98 11.09 5.71 11.36 5.71 11.69C5.71 12.04 5.98 12.29 6.32 12.29Z'
+                  fill='currentColor'
+                />
+              </svg>
+            </button>
+          </h3>
+          <div
+            id='favorite-words-explanation'
+            role='tooltip'
+            class='favorite-words-tip__content'
+          >
+            The Sapir–Whorf hypothesis states we perceive and think about the
+            world via our language. I like the fuzziness and playful attitude of
+            these words and use them to shape my worldview.
+          </div>
+        </div>
+        <p class='text-base leading-relaxed'>
+          empathy, warmth, tenderly, wonderful, delightful, kin, contigo,
+          abrigo, ternura, bonito, cariño, aw, lovely, quaint
+        </p>
       </div>
     </div>
     <Image
-      class="award-preview"
+      class='award-preview'
       src={tiktokTrend}
       width={128}
-      format="webp"
+      format='webp'
       quality={85}
-      alt=""
-      aria-hidden="true"
-      data-preview-id="tiktok-trend"
-      loading="eager"
-      decoding="async"
+      alt=''
+      aria-hidden='true'
+      loading='eager'
+      decoding='async'
+      data-preview-id='tiktok-trend'
     />
-    <Image
-      class="award-preview"
-      src={broncoStartupChallenge}
-      width={128}
-      format="webp"
-      quality={85}
-      alt=""
-      aria-hidden="true"
-      data-preview-id="bronco"
-      loading="eager"
-      decoding="async"
-    />
-    <Image
-      class="award-preview"
-      src={tattooLogo}
-      width={128}
-      format="webp"
-      quality={85}
-      alt=""
-      aria-hidden="true"
-      data-preview-id="tattoo"
-      loading="eager"
-      decoding="async"
-    />
+  </section>
+  <section
+    id='experience'
+    class='container mx-auto px-9 md:px-24 pt-24 mb-24'
+    aria-labelledby='experience-heading'
+  >
+    <div class='mx-auto w-full max-w-[567px]'>
+      <h2 id='experience-heading' class='mb-6 text-2xl'>
+        Experience
+      </h2>
+      <ul class='m-0 list-none p-0'>
+        <li>
+          <a
+            href='https://www.microsoft.com/'
+            target='_blank'
+            rel='noopener noreferrer'
+            class='grid w-full grid-cols-[1.25rem_minmax(0,1fr)] items-start gap-x-2 gap-y-2 py-4 text-base text-inherit no-underline focus-visible:underline md:grid-cols-[1.25rem_minmax(0,1fr)_auto] md:items-center'
+          >
+            <Image
+              src={msft}
+              alt=''
+              width={64}
+              height={64}
+              quality={100}
+              class='col-start-1 row-start-1 mt-0.5 h-5 w-5 object-contain md:row-start-1 md:mt-0'
+            />
+            <span class='col-start-1 col-span-2 row-start-3 tabular-nums text-neutral-500 md:col-span-1 md:col-start-3 md:row-start-1 md:text-right'>2025–2027</span>
+            <div class='contents text-balance md:col-start-2 md:row-start-1 md:flex md:flex-wrap md:items-baseline md:gap-x-2'>
+              <span class='col-start-2 row-start-1 block text-neutral-500 md:inline'>Microsoft</span>
+              <span class='col-span-2 row-start-2 block md:col-span-1 md:row-start-1 md:inline'>Software Engineer Intern</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a
+            href='https://www.thebrowser.company/'
+            target='_blank'
+            rel='noopener noreferrer'
+            class='grid w-full grid-cols-[1.25rem_minmax(0,1fr)] items-start gap-x-2 gap-y-2 py-4 text-base text-inherit no-underline focus-visible:underline md:grid-cols-[1.25rem_minmax(0,1fr)_auto] md:items-center'
+          >
+            <Image
+              src={dia}
+              alt=''
+              width={64}
+              height={64}
+              quality={100}
+              class='col-start-1 row-start-1 mt-0.5 h-5 w-5 object-contain md:row-start-1 md:mt-0'
+            />
+            <span class='col-start-1 col-span-2 row-start-3 tabular-nums text-neutral-500 md:col-span-1 md:col-start-3 md:row-start-1 md:text-right'>2024–2025</span>
+            <div class='contents text-balance md:col-start-2 md:row-start-1 md:flex md:flex-wrap md:items-baseline md:gap-x-2'>
+              <span class='col-start-2 row-start-1 block text-neutral-500 md:inline'>
+                The Browser Company of New York
+              </span>
+              <span class='col-span-2 row-start-2 block md:col-span-1 md:row-start-1 md:inline'>Student Ambassador</span>
+            </div>
+          </a>
+        </li>
+        <li class='grid grid-cols-1 items-start gap-y-2 py-4 text-base md:grid-cols-[1.25rem_minmax(0,1fr)_auto] md:items-center md:gap-x-2'>
+          <div class='hidden h-5 w-5 md:block' aria-hidden='true'></div>
+          <span class='col-start-1 col-span-full row-start-3 tabular-nums text-neutral-500 md:col-span-1 md:col-start-3 md:row-start-1 md:text-right'>2020–2024</span>
+          <div class='contents text-balance md:col-start-2 md:row-start-1 md:flex md:flex-wrap md:items-baseline md:gap-x-2'>
+            <span class='col-start-1 row-start-1 block text-neutral-500 md:inline'>Freelance</span>
+            <span class='col-span-full row-start-2 block md:col-span-1 md:row-start-1 md:inline'>Web Developer</span>
+          </div>
+        </li>
+        <li>
+          <a
+            href='https://www.cpp.edu/'
+            target='_blank'
+            rel='noopener noreferrer'
+            class='grid w-full grid-cols-[1.25rem_minmax(0,1fr)] items-start gap-x-2 gap-y-2 py-4 text-base text-inherit no-underline focus-visible:underline md:grid-cols-[1.25rem_minmax(0,1fr)_auto] md:items-center'
+          >
+            <Image
+              src={cpp}
+              alt=''
+              width={64}
+              height={64}
+              quality={100}
+              class='col-start-1 row-start-1 mt-0.5 h-5 w-5 object-contain md:row-start-1 md:mt-0'
+            />
+            <span class='col-start-1 col-span-2 row-start-3 tabular-nums text-neutral-500 md:col-span-1 md:col-start-3 md:row-start-1 md:text-right'>2024–2028</span>
+            <div class='contents text-balance md:col-start-2 md:row-start-1 md:flex md:flex-wrap md:items-baseline md:gap-x-2'>
+              <span class='col-start-2 row-start-1 block text-neutral-500 md:inline'>Cal Poly Pomona</span>
+              <span class='col-span-2 row-start-2 block md:col-span-1 md:row-start-1 md:inline'>Computer Science</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </div>
   </section>
   <ProjectSheet client:load />
 </Layout>
 <script>
-  import { animate } from "motion/mini";
-  import { spring } from "motion";
+  import { animate } from 'motion/mini';
+  import { spring } from 'motion';
 
   const draggableDesigns = document.querySelector<HTMLElement>(
-    ".hero-design-selection",
+    '.hero-design-selection',
   );
 
   if (draggableDesigns) {
@@ -227,8 +381,11 @@ const props = {
     let dragOriginY = 0;
     let activeSpring: ReturnType<typeof animate> | undefined;
 
-    draggableDesigns.addEventListener("pointerdown", (event) => {
-      if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) {
+    draggableDesigns.addEventListener('pointerdown', (event) => {
+      if (
+        !event.isPrimary ||
+        (event.pointerType === 'mouse' && event.button !== 0)
+      ) {
         return;
       }
 
@@ -242,11 +399,11 @@ const props = {
       activePointerId = event.pointerId;
       pointerStartX = event.clientX;
       pointerStartY = event.clientY;
-      draggableDesigns.dataset.dragging = "true";
+      draggableDesigns.dataset.dragging = 'true';
       draggableDesigns.setPointerCapture(event.pointerId);
     });
 
-    draggableDesigns.addEventListener("pointermove", (event) => {
+    draggableDesigns.addEventListener('pointermove', (event) => {
       if (event.pointerId !== activePointerId) return;
 
       const x = dragOriginX + event.clientX - pointerStartX;
@@ -259,13 +416,13 @@ const props = {
       if (event.pointerId !== activePointerId) return;
 
       activePointerId = undefined;
-      draggableDesigns.dataset.dragging = "false";
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        draggableDesigns.style.transform = "translate3d(0px, 0px, 0px)";
+      draggableDesigns.dataset.dragging = 'false';
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        draggableDesigns.style.transform = 'translate3d(0px, 0px, 0px)';
       } else {
         activeSpring = animate(
           draggableDesigns,
-          { transform: "translate3d(0px, 0px, 0px)" },
+          { transform: 'translate3d(0px, 0px, 0px)' },
           { type: spring, visualDuration: 0.5, bounce: 0.2 },
         );
       }
@@ -274,14 +431,16 @@ const props = {
       }
     };
 
-    draggableDesigns.addEventListener("pointerup", springBack);
-    draggableDesigns.addEventListener("pointercancel", springBack);
-    draggableDesigns.addEventListener("lostpointercapture", springBack);
+    draggableDesigns.addEventListener('pointerup', springBack);
+    draggableDesigns.addEventListener('pointercancel', springBack);
+    draggableDesigns.addEventListener('lostpointercapture', springBack);
   }
 
-  const developsPill = document.querySelector<HTMLElement>(".hero-develops-pill");
+  const developsPill = document.querySelector<HTMLElement>(
+    '.hero-develops-pill',
+  );
   const developsTrigger = developsPill?.querySelector<HTMLButtonElement>(
-    "[data-thinking-trigger]",
+    '[data-thinking-trigger]',
   );
   let developsResetTimer: number | undefined;
 
@@ -307,21 +466,22 @@ const props = {
     }, 4000);
   };
 
-  developsTrigger?.addEventListener("click", triggerDevelopsThinking);
-  developsPill?.addEventListener("click", (event) => {
-    if (!window.matchMedia("(max-width: 767px)").matches) return;
-    if ((event.target as HTMLElement).closest("[data-thinking-trigger]")) return;
+  developsTrigger?.addEventListener('click', triggerDevelopsThinking);
+  developsPill?.addEventListener('click', (event) => {
+    if (!window.matchMedia('(max-width: 767px)').matches) return;
+    if ((event.target as HTMLElement).closest('[data-thinking-trigger]'))
+      return;
     triggerDevelopsThinking();
   });
-  developsTrigger?.addEventListener("pointerleave", (event) => {
-    if (event.pointerType === "mouse") setDevelopsThinking(false);
+  developsTrigger?.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse') setDevelopsThinking(false);
   });
 
-  const awardLinks = document.querySelectorAll<HTMLAnchorElement>(".award-link");
-  const awardPreviews = document.querySelectorAll<HTMLImageElement>(".award-preview");
+  const awardLinks = document.querySelectorAll<HTMLAnchorElement>('.award-link');
+  const awardPreviews = document.querySelectorAll<HTMLImageElement>('.award-preview');
 
   if (awardLinks.length && awardPreviews.length) {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let currentPreview: HTMLImageElement | undefined;
     let baseRotation = 2.5;
     let tilt = 0;
@@ -338,14 +498,14 @@ const props = {
       tilt += (targetTilt - tilt) * 0.24;
       targetTilt *= 0.82;
       currentPreview.style.setProperty(
-        "--preview-rotation",
+        '--preview-rotation',
         `${baseRotation + tilt}deg`,
       );
 
       if (Math.abs(tilt) < 0.04 && Math.abs(targetTilt) < 0.04) {
         tilt = 0;
         targetTilt = 0;
-        currentPreview.style.setProperty("--preview-rotation", `${baseRotation}deg`);
+        currentPreview.style.setProperty('--preview-rotation', `${baseRotation}deg`);
         rotationFrame = 0;
         return;
       }
@@ -372,14 +532,14 @@ const props = {
       if (!activePreview) return;
 
       if (activePreview !== currentPreview) {
-        awardPreviews.forEach((preview) => preview.classList.remove("is-visible"));
+        awardPreviews.forEach((preview) => preview.classList.remove('is-visible'));
         currentPreview = activePreview;
-        baseRotation = Number.parseFloat(link.dataset.rotation ?? "2.5");
+        baseRotation = Number.parseFloat(link.dataset.rotation ?? '2.5');
         tilt = 0;
         targetTilt = 0;
         lastPointerTime = 0;
       }
-      activePreview.style.setProperty("--preview-rotation", `${baseRotation + tilt}deg`);
+      activePreview.style.setProperty('--preview-rotation', `${baseRotation + tilt}deg`);
 
       if (reduceMotion.matches) {
         const bounds = link.getBoundingClientRect();
@@ -388,11 +548,11 @@ const props = {
       }
 
       activePreview.style.translate = `${x}px ${y}px`;
-      activePreview.classList.add("is-visible");
+      activePreview.classList.add('is-visible');
     };
 
     const hidePreview = () => {
-      awardPreviews.forEach((preview) => preview.classList.remove("is-visible"));
+      awardPreviews.forEach((preview) => preview.classList.remove('is-visible'));
       targetTilt = 0;
       lastPointerTime = 0;
       if (
@@ -405,31 +565,165 @@ const props = {
     };
 
     awardLinks.forEach((awardLink) => {
-      awardLink.addEventListener("pointerenter", (event) => {
-        if (event.pointerType === "mouse") {
+      awardLink.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') {
           addCursorVelocity(event);
           showPreview(awardLink, event.clientX, event.clientY);
         }
       });
-      awardLink.addEventListener("pointermove", (event) => {
-        if (event.pointerType === "mouse" && !reduceMotion.matches) {
+      awardLink.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'mouse' && !reduceMotion.matches) {
           addCursorVelocity(event);
           showPreview(awardLink, event.clientX, event.clientY);
         }
       });
-      awardLink.addEventListener("pointerleave", hidePreview);
-      awardLink.addEventListener("click", hidePreview);
-      awardLink.addEventListener("focus", () => {
-        if (!awardLink.matches(":focus-visible")) return;
+      awardLink.addEventListener('pointerleave', hidePreview);
+      awardLink.addEventListener('click', hidePreview);
+      awardLink.addEventListener('focus', () => {
+        if (!awardLink.matches(':focus-visible')) return;
         const { left, top } = awardLink.getBoundingClientRect();
         showPreview(awardLink, left, top);
       });
-      awardLink.addEventListener("blur", hidePreview);
+      awardLink.addEventListener('blur', hidePreview);
     });
-    window.addEventListener("blur", hidePreview);
+    window.addEventListener('blur', hidePreview);
   }
+
+  const favoriteWordsTip = document.querySelector<HTMLElement>(
+    '[data-favorite-words-tip]',
+  );
+  const favoriteWordsTrigger =
+    favoriteWordsTip?.querySelector<HTMLButtonElement>(
+      '[data-favorite-words-trigger]',
+    );
+  let favoriteWordsWasOpenBeforeTouch = false;
+
+  const setFavoriteWordsTipOpen = (isOpen: boolean) => {
+    if (!favoriteWordsTip || !favoriteWordsTrigger) return;
+    favoriteWordsTip.dataset.open = String(isOpen);
+    favoriteWordsTrigger.setAttribute('aria-expanded', String(isOpen));
+  };
+
+  favoriteWordsTip?.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse') setFavoriteWordsTipOpen(true);
+  });
+  favoriteWordsTip?.addEventListener('pointerleave', (event) => {
+    if (
+      event.pointerType === 'mouse' &&
+      !favoriteWordsTip.contains(document.activeElement)
+    ) {
+      setFavoriteWordsTipOpen(false);
+    }
+  });
+  favoriteWordsTip?.addEventListener('focusin', () => {
+    setFavoriteWordsTipOpen(true);
+  });
+  favoriteWordsTip?.addEventListener('focusout', (event) => {
+    if (!favoriteWordsTip.contains(event.relatedTarget as Node | null)) {
+      setFavoriteWordsTipOpen(false);
+    }
+  });
+  favoriteWordsTrigger?.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch') {
+      favoriteWordsWasOpenBeforeTouch =
+        favoriteWordsTip?.dataset.open === 'true';
+    }
+  });
+  favoriteWordsTrigger?.addEventListener('click', (event) => {
+    if (event.detail === 0) return;
+    if (window.matchMedia('(hover: none)').matches) {
+      setFavoriteWordsTipOpen(!favoriteWordsWasOpenBeforeTouch);
+    }
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!favoriteWordsTip?.contains(event.target as Node)) {
+      setFavoriteWordsTipOpen(false);
+    }
+  });
+  window.addEventListener('scroll', () => setFavoriteWordsTipOpen(false), {
+    passive: true,
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && favoriteWordsTip?.dataset.open === 'true') {
+      setFavoriteWordsTipOpen(false);
+      favoriteWordsTrigger?.blur();
+    }
+  });
 </script>
 <style>
+  .favorite-words-tip {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .favorite-words-tip__content {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 0.25rem);
+    left: -1rem;
+    width: min(24rem, calc(100vw - 2.5rem));
+    padding: 1rem;
+    box-shadow: 0 0 0 0.325px rgba(116, 116, 78, 0.25);
+    border-radius: 0.75rem;
+    background: #fff;
+    filter: blur(6px) drop-shadow(0px 2px 4.5px rgba(116, 116, 78, 0.125));
+    color: #171717;
+    line-height: 1.6;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-0.12em);
+    transition:
+      opacity 220ms ease,
+      filter 220ms ease,
+      transform 220ms ease;
+  }
+
+  .award-preview {
+    position: fixed;
+    z-index: 50;
+    left: 0;
+    top: 0;
+    width: 128px;
+    height: auto;
+    box-sizing: border-box;
+    border: 8px solid #fff;
+    filter: drop-shadow(0 2px 9px rgba(116, 116, 78, 0.25));
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 16px)) scale(0.95);
+    rotate: var(--preview-rotation, 2.5deg);
+    transform-origin: bottom center;
+    transition: transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+
+  .award-preview.is-visible {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 16px)) scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .award-preview,
+    .award-preview.is-visible {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  .favorite-words-tip[data-open='true'] .favorite-words-tip__content {
+    opacity: 1;
+    pointer-events: auto;
+    filter: blur(0) drop-shadow(0px 2px 4.5px rgba(116, 116, 78, 0.125));
+    transform: translateY(0);
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .favorite-words-tip__content {
+      transition: none;
+    }
+  }
+
   .hero-design-selection {
     position: relative;
     display: inline-block;
@@ -441,7 +735,7 @@ const props = {
     cursor: grab;
   }
 
-  .hero-design-selection[data-dragging="true"] {
+  .hero-design-selection[data-dragging='true'] {
     cursor: grabbing;
   }
 
@@ -523,13 +817,15 @@ const props = {
     transform: translateY(0.12em);
   }
 
-  .hero-develops-pill[data-thinking="true"] .hero-develops-pill__label--develops {
+  .hero-develops-pill[data-thinking='true']
+    .hero-develops-pill__label--develops {
     opacity: 0;
     filter: blur(6px);
     transform: translateY(-0.12em);
   }
 
-  .hero-develops-pill[data-thinking="true"] .hero-develops-pill__label--thinking {
+  .hero-develops-pill[data-thinking='true']
+    .hero-develops-pill__label--thinking {
     opacity: 1;
     filter: blur(0);
     transform: translateY(0);
@@ -574,7 +870,7 @@ const props = {
     transition: background-color 220ms ease;
   }
 
-  .hero-develops-pill[data-thinking="true"] .hero-develops-pill__button {
+  .hero-develops-pill[data-thinking='true'] .hero-develops-pill__button {
     background-color: #8e8e93;
   }
 
@@ -596,134 +892,11 @@ const props = {
       transition: none;
     }
 
-    .hero-develops-pill[data-thinking="true"] .hero-develops-pill__label--thinking {
+    .hero-develops-pill[data-thinking='true']
+      .hero-develops-pill__label--thinking {
       animation: none;
       background: none;
       -webkit-text-fill-color: currentColor;
     }
   }
-
-  .award-preview {
-    position: fixed;
-    z-index: 50;
-    left: 0;
-    top: 0;
-    width: 128px;
-    height: auto;
-    box-sizing: border-box;
-    border: 8px solid #fff;
-    filter: drop-shadow(0 2px 9px rgba(116, 116, 78, 0.25));
-    pointer-events: none;
-    opacity: 0;
-    transform: translate(-50%, calc(-100% - 16px)) scale(0.95);
-    rotate: var(--preview-rotation, 2.5deg);
-    transform-origin: bottom center;
-    transition: transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
-  }
-
-  .award-preview.is-visible {
-    opacity: 1;
-    transform: translate(-50%, calc(-100% - 16px)) scale(1);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .award-preview,
-    .award-preview.is-visible {
-      transform: none;
-      transition: none;
-    }
-  }
-
-  .hero-chat-email__label,
-  .hero-chat-email__copy,
-  .hero-chat-email__status {
-    grid-area: 1 / 1;
-    white-space: nowrap;
-    transition:
-      opacity 220ms ease,
-      filter 220ms ease,
-      transform 220ms ease;
-  }
-
-  .hero-chat-email__copy {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35em;
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(0.12em);
-  }
-
-  .hero-chat-email__copy svg {
-    width: 1em;
-    height: 1em;
-    flex: none;
-  }
-
-  .hero-chat-email__status {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(0.12em);
-  }
-
-  .hero-chat-email:focus-visible .hero-chat-email__label {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(-0.12em);
-  }
-
-  .hero-chat-email:focus-visible .hero-chat-email__copy {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .hero-chat-email:hover .hero-chat-email__label {
-      opacity: 0;
-      filter: blur(6px);
-      transform: translateY(-0.12em);
-    }
-
-    .hero-chat-email:hover .hero-chat-email__copy {
-      opacity: 1;
-      filter: blur(0);
-      transform: translateY(0);
-    }
-  }
-
-  .hero-chat-email[data-copied="true"] {
-    color: #34c759;
-  }
-
-  .hero-chat-email[data-copied="true"] .hero-chat-email__label,
-  .hero-chat-email[data-copied="true"] .hero-chat-email__copy {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(-0.12em);
-  }
-
-  .hero-chat-email[data-copied="true"] .hero-chat-email__status {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
-  }
-
-  .hero-chat-email:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 0.12em;
-    border-radius: 0.08em;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-chat-email__label,
-    .hero-chat-email__copy,
-    .hero-chat-email__status {
-      transform: none;
-      filter: none;
-      transition: opacity 150ms ease-out;
-    }
-  }
-
 </style>
-
